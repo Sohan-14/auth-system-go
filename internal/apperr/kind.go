@@ -27,4 +27,6 @@ const (
 	KindUnavailable Kind = "unavailable"
 	// KindInternal is for unexpected server, database, or runtime failure.
 	KindInternal Kind = "internal"
+	// KindMethodNotAllowed is for a method the resource does not support.
+	KindMethodNotAllowed Kind = "method_not_allowed"
 )

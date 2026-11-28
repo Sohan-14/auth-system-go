@@ -16,7 +16,7 @@ func ParseLogin(rawEmail, password string) (string, error) {
 		fields = append(fields, *passErr)
 	}
 	if len(fields) > 0 {
-		return "", apperr.Validation("Invalid registration data.", fields...)
+		return "", apperr.Validation("Invalid login data.", fields...)
 	}
 	return email, nil
 }
