@@ -9,11 +9,15 @@ import (
 // Login hold the repository
 type Login struct {
 	userRepository UserRepository
+	hasher         PasswordHasher
 }
 
 // NewLogin build the Login with repository
-func NewLogin(userRepository UserRepository) *Login {
-	return &Login{userRepository: userRepository}
+func NewLogin(
+	userRepository UserRepository,
+	hasher PasswordHasher,
+) *Login {
+	return &Login{userRepository: userRepository, hasher: hasher}
 }
 
 // LoginInput is the raw data for registration.
@@ -38,7 +42,11 @@ func (l *Login) GetByEmail(
 		return nil, err
 	}
 
-	if user.PasswordHash != in.Password {
+	ok, err := l.hasher.Verify(user.PasswordHash, in.Password)
+	if err != nil {
+		return nil, err
+	}
+	if !ok {
 		return nil, domain.ErrInvalidCredentials
 	}
 

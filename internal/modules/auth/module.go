@@ -3,6 +3,7 @@ package auth
 import (
 	"github.com/jackc/pgx/v5/pgxpool"
 	v1 "github.com/sohan-14/auth-system-go/internal/modules/auth/internal/adapters/http/v1"
+	"github.com/sohan-14/auth-system-go/internal/modules/auth/internal/adapters/password"
 	"github.com/sohan-14/auth-system-go/internal/modules/auth/internal/adapters/postgres"
 	"github.com/sohan-14/auth-system-go/internal/modules/auth/internal/usecase"
 	"github.com/sohan-14/auth-system-go/internal/platform/httpx"
@@ -20,9 +21,10 @@ func New(
 	errorWriter *httpx.ErrorWriter,
 ) *Module {
 	userRepository := postgres.NewUserRepository(pool)
+	hasher := password.NewArgon2idHasher()
 
-	registerUsecase := usecase.NewRegister(userRepository)
-	loginUsecase := usecase.NewLogin(userRepository)
+	registerUsecase := usecase.NewRegister(userRepository, hasher)
+	loginUsecase := usecase.NewLogin(userRepository, hasher)
 
 	return &Module{
 		v1Handler: v1.NewHandler(

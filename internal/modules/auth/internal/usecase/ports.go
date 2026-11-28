@@ -11,3 +11,9 @@ type UserRepository interface {
 	Create(ctx context.Context, userParams *domain.UserParams) (*domain.User, error)
 	GetByEmail(ctx context.Context, email string) (*domain.User, error)
 }
+
+// PasswordHasher turns a plaintext password into a storable hash. and verify also
+type PasswordHasher interface {
+	Hash(password string) (string, error)
+	Verify(hash, password string) (bool, error)
+}
