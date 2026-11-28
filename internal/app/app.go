@@ -3,10 +3,12 @@ package app
 import (
 	"context"
 	"io"
+	"net/http"
 	"os"
 	"os/signal"
 	"syscall"
 
+	"github.com/sohan-14/auth-system-go/internal/apperr"
 	"github.com/sohan-14/auth-system-go/internal/modules/auth"
 	"github.com/sohan-14/auth-system-go/internal/platform/config"
 	"github.com/sohan-14/auth-system-go/internal/platform/database"
@@ -52,11 +54,18 @@ func Run(ctx context.Context,
 	hc := health.New(log)
 	hc.Add("database", db.Health)
 
-	// router
-	r := router.New()
-
 	// error writer
 	errorWriter := httpx.NewErrorWriter(log)
+
+	// router
+	r := router.New(
+		http.HandlerFunc(func(w http.ResponseWriter, req *http.Request) {
+			errorWriter.Write(w, req, apperr.NotFound("route_not_found", "The requested resource does not exist."))
+		}),
+		http.HandlerFunc(func(w http.ResponseWriter, req *http.Request) {
+			errorWriter.Write(w, req, apperr.MethodNotAllowed("method_not_allowed", "Method not allowed for this resource."))
+		}),
+	)
 
 	// Operational endpoints: unversioned and unauthenticated.
 	r.HandleFunc("GET /healthz", hc.Live)

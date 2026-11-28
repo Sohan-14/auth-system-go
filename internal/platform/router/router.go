@@ -8,17 +8,36 @@ import (
 	"github.com/sohan-14/auth-system-go/internal/platform/middleware"
 )
 
+// probeMethods are the methods tried when deciding between 404 and 405.
+var probeMethods = []string{
+	http.MethodGet, http.MethodHead, http.MethodPost, http.MethodPut,
+	http.MethodPatch, http.MethodDelete, http.MethodOptions,
+}
+
 // Router registers routes under a path prefix with a middleware stack.
 type Router struct {
-	mux    *http.ServeMux
-	prefix string
-	mws    []middleware.Middleware
+	mux        *http.ServeMux
+	prefix     string
+	mws        []middleware.Middleware
+	notFound   http.Handler // set on the root only
+	notAllowed http.Handler // set on the root only
 }
 
 // New creates a root router.
-func New() *Router {
+// notFound serves unmatched paths
+func New(notFound, notAllowed http.Handler) *Router {
+	if notFound == nil {
+		notFound = http.NotFoundHandler()
+	}
+	if notAllowed == nil {
+		notAllowed = http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
+			http.Error(w, "Method Not Allowed", http.StatusMethodNotAllowed)
+		})
+	}
 	return &Router{
-		mux: http.NewServeMux(),
+		mux:        http.NewServeMux(),
+		notFound:   notFound,
+		notAllowed: notAllowed,
 	}
 }
 
@@ -45,7 +64,32 @@ func (r *Router) HandleFunc(pattern string, fn http.HandlerFunc) {
 
 // ServeHTTP implements http.Handler.
 func (r *Router) ServeHTTP(w http.ResponseWriter, req *http.Request) {
-	r.mux.ServeHTTP(w, req)
+	// An empty pattern means no route matched (404 or 405).
+	if _, pattern := r.mux.Handler(req); pattern != "" {
+		r.mux.ServeHTTP(w, req) // serve through the mux so path values are set
+		return
+	}
+
+	if allow := r.allowedMethods(req); len(allow) > 0 {
+		w.Header().Set("Allow", strings.Join(allow, ", "))
+		r.notAllowed.ServeHTTP(w, req)
+		return
+	}
+
+	r.notFound.ServeHTTP(w, req)
+}
+
+// allowedMethods lists the methods that would match req's path.
+func (r *Router) allowedMethods(req *http.Request) []string {
+	var allowed []string
+	probe := *req // only Method changes; the mux reads Method, Host and URL
+	for _, m := range probeMethods {
+		probe.Method = m
+		if _, pattern := r.mux.Handler(&probe); pattern != "" {
+			allowed = append(allowed, m)
+		}
+	}
+	return allowed
 }
 
 // join inserts the prefix after the optional method: "GET /x" -> "GET /v1/x".

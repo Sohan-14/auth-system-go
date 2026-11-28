@@ -61,3 +61,8 @@ func RateLimited(code, message string) *Error {
 func Unavailable(code, message string) *Error {
 	return New(KindUnavailable, code, message)
 }
+
+// MethodNotAllowed constructs a KindMethodNotAllowed error.
+func MethodNotAllowed(code, message string) *Error {
+	return New(KindMethodNotAllowed, code, message)
+}
