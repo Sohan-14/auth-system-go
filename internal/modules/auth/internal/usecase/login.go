@@ -13,6 +13,7 @@ type Login struct {
 	sessionRepository SessionRepository
 	hasher            PasswordHasher
 	tokenGenerator    TokenGenerator
+	sessionTTL        time.Duration
 }
 
 // NewLogin build the Login with repository
@@ -21,12 +22,14 @@ func NewLogin(
 	sessionRepository SessionRepository,
 	hasher PasswordHasher,
 	tokenGenerator TokenGenerator,
+	sessionTTL time.Duration,
 ) *Login {
 	return &Login{
 		userRepository:    userRepository,
 		sessionRepository: sessionRepository,
 		hasher:            hasher,
 		tokenGenerator:    tokenGenerator,
+		sessionTTL:        sessionTTL,
 	}
 }
 
@@ -64,7 +67,7 @@ func (l *Login) GetByEmail(
 	session, err := l.sessionRepository.Create(ctx, domain.SessionParams{
 		TokenHash: tokenHash,
 		UserID:    user.ID,
-		ExpiresAt: time.Now().Add(domain.SessionTTL),
+		ExpiresAt: time.Now().Add(l.sessionTTL),
 	})
 	if err != nil {
 		return nil, nil, err

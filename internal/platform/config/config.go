@@ -11,6 +11,7 @@ type Config struct {
 	HTTP     HTTP
 	Logger   Logger
 	Database Database
+	Auth     Auth
 }
 
 // Environment is the deployment environment the process runs in.
@@ -71,4 +72,9 @@ type Database struct {
 	ConnectTimeout  time.Duration
 	StartupTimeout  time.Duration
 	HealthTimeout   time.Duration
+}
+
+// Auth holds auth settings.
+type Auth struct {
+	SessionTTL time.Duration
 }

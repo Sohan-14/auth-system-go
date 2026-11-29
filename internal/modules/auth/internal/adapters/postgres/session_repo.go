@@ -120,3 +120,16 @@ func (repository *SessionRepository) DeleteAllByUserExceptCurrent(
 
 	return nil
 }
+
+// DeleteExpired delete the expired session
+func (repository *SessionRepository) DeleteExpired(
+	ctx context.Context,
+	limit int,
+) (int64, error) {
+	//nolint:gosec // key length is validated against math.MaxUint32
+	rowsAffected, err := repository.q.DeleteExpiredSessions(ctx, int32(limit))
+	if err != nil {
+		return 0, apperr.Internal("delete expired sessions", err)
+	}
+	return rowsAffected, nil
+}

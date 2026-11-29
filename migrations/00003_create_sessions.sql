@@ -7,5 +7,8 @@ CREATE TABLE sessions(
   created_at TIMESTAMPTZ NOT NULL DEFAULT now()
 );
 CREATE INDEX session_user_id_idx ON sessions(user_id);
+CREATE INDEX sessions_expires_at_idx ON sessions (expires_at);
 -- +goose Down
+DROP INDEX sessions_expires_at_idx;
+DROP INDEX session_user_id_idx;
 DROP TABLE IF EXISTS sessions;

@@ -2,6 +2,8 @@ package auth
 
 import (
 	"context"
+	"log/slog"
+	"time"
 
 	v1 "github.com/sohan-14/auth-system-go/internal/modules/auth/internal/adapters/http/v1"
 	"github.com/sohan-14/auth-system-go/internal/modules/auth/internal/adapters/password"
@@ -9,23 +11,31 @@ import (
 	"github.com/sohan-14/auth-system-go/internal/modules/auth/internal/adapters/token"
 	"github.com/sohan-14/auth-system-go/internal/modules/auth/internal/usecase"
 	"github.com/sohan-14/auth-system-go/internal/platform/authctx"
+	"github.com/sohan-14/auth-system-go/internal/platform/config"
 	"github.com/sohan-14/auth-system-go/internal/platform/database"
 	"github.com/sohan-14/auth-system-go/internal/platform/httpx"
 	"github.com/sohan-14/auth-system-go/internal/platform/middleware"
 	"github.com/sohan-14/auth-system-go/internal/platform/router"
 )
 
+const cleanupInterval = time.Hour
+
 // Module is the public auth entry point.
 type Module struct {
-	v1Handler    *v1.Handler
-	authenticate *usecase.Authenticate
-	errorWriter  *httpx.ErrorWriter
+	v1Handler       *v1.Handler
+	authenticate    *usecase.Authenticate
+	cleanupSessions *usecase.CleanupSessions
+	errorWriter     *httpx.ErrorWriter
+	log             *slog.Logger
+	authConfig      *config.Auth
 }
 
 // New wires adapters, use cases and the HTTP handler.
 func New(
 	database *database.Database,
+	authConfig *config.Auth,
 	errorWriter *httpx.ErrorWriter,
+	log *slog.Logger,
 ) *Module {
 	userRepository := postgres.NewUserRepository(database)
 	sessionRepository := postgres.NewSessionRepository(database)
@@ -34,7 +44,7 @@ func New(
 	tokenGenerator := token.NewGenerator()
 
 	registerUsecase := usecase.NewRegister(userRepository, hasher)
-	loginUsecase := usecase.NewLogin(userRepository, sessionRepository, hasher, tokenGenerator)
+	loginUsecase := usecase.NewLogin(userRepository, sessionRepository, hasher, tokenGenerator, authConfig.SessionTTL)
 	meUsecase := usecase.NewMe(userRepository)
 	logoutUsecase := usecase.NewLogout(sessionRepository)
 	changePasswordUsecase := usecase.NewChangePassword(
@@ -46,6 +56,7 @@ func New(
 	)
 
 	authenticateUsecase := usecase.NewAuthenticate(sessionRepository, tokenGenerator)
+	cleanupSessionsUsecase := usecase.NewCleanupSessions(sessionRepository)
 
 	return &Module{
 		v1Handler: v1.NewHandler(
@@ -56,8 +67,11 @@ func New(
 			changePasswordUsecase,
 			errorWriter,
 		),
-		authenticate: authenticateUsecase,
-		errorWriter:  errorWriter,
+		authenticate:    authenticateUsecase,
+		cleanupSessions: cleanupSessionsUsecase,
+		errorWriter:     errorWriter,
+		log:             log,
+		authConfig:      authConfig,
 	}
 }
 
@@ -85,4 +99,29 @@ func (m *Module) RegisterRoutes(router *router.Router) {
 	))
 
 	m.v1Handler.Routes(publicRouter, protectedRouter)
+}
+
+// Run executes the module's background work (expired-session cleanup).
+func (m *Module) Run(ctx context.Context) error {
+	t := time.NewTicker(cleanupInterval)
+	defer t.Stop()
+
+	for {
+		m.cleanup(ctx)
+		select {
+		case <-ctx.Done():
+			return nil
+		case <-t.C:
+		}
+	}
+}
+
+func (m *Module) cleanup(ctx context.Context) {
+	n, err := m.cleanupSessions.Clean(ctx)
+	switch {
+	case err != nil && ctx.Err() == nil:
+		m.log.ErrorContext(ctx, "session cleanup failed", "removed", n, "error", err)
+	case n > 0:
+		m.log.InfoContext(ctx, "expired sessions removed", "count", n)
+	}
 }

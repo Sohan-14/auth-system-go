@@ -18,6 +18,7 @@ import (
 	"github.com/sohan-14/auth-system-go/internal/platform/logger"
 	"github.com/sohan-14/auth-system-go/internal/platform/middleware"
 	"github.com/sohan-14/auth-system-go/internal/platform/router"
+	"golang.org/x/sync/errgroup"
 )
 
 // Run builds every dependency, serves until SIGINT/SIGTERM, then shuts down in
@@ -82,13 +83,23 @@ func Run(ctx context.Context,
 	// api group
 	apiGroup := r.Group("/api")
 
-	authModule := auth.New(db, errorWriter)
+	authModule := auth.New(db, &cfg.Auth, errorWriter, log)
 	authModule.RegisterRoutes(apiGroup)
 
 	// server
 	srv := httpserver.New(&cfg.HTTP, log, handler)
 	srv.OnDrain(hc.Drain)
-	if err := srv.Run(ctx); err != nil {
+
+	g, gctx := errgroup.WithContext(ctx)
+
+	g.Go(func() error {
+		return srv.Run(gctx)
+	})
+	g.Go(func() error {
+		return authModule.Run(gctx)
+	})
+
+	if err := g.Wait(); err != nil {
 		return err
 	}
 

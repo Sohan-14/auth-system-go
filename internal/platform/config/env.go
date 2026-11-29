@@ -33,4 +33,7 @@ const (
 	envDBConnectTimeout = "DB_CONNECT_TIMEOUT"
 	envDBStartupTimeout = "DB_STARTUP_TIMEOUT"
 	envDBHealthTimeout  = "DB_HEALTH_TIMEOUT"
+
+	// auth
+	envSessionTTL = "AUTH_SESSION_TTL"
 )

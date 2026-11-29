@@ -20,3 +20,11 @@ WHERE user_id = $1;
 DELETE FROM sessions
 WHERE user_id = $1
   AND token_hash <> $2;
+-- name: DeleteExpiredSessions :execrows
+DELETE FROM sessions
+WHERE token_hash IN (
+    SELECT token_hash
+    FROM sessions
+    WHERE expires_at < now()
+    LIMIT sqlc.arg(batch_size)::int
+  );

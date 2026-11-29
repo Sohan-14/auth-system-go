@@ -6,9 +6,6 @@ import (
 	"github.com/google/uuid"
 )
 
-// SessionTTL is how long a session stays valid after it is created.
-const SessionTTL = 30 * 24 * time.Hour
-
 // Session is a login session. Only the hash of its token is ever stored.
 type Session struct {
 	ID        uuid.UUID

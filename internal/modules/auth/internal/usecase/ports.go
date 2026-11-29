@@ -28,6 +28,7 @@ type SessionRepository interface {
 	Delete(ctx context.Context, tokenHash string) error
 	DeleteAllByUser(ctx context.Context, userID uuid.UUID) error
 	DeleteAllByUserExceptCurrent(ctx context.Context, userID uuid.UUID, tokenHash string) error
+	DeleteExpired(ctx context.Context, limit int) (int64, error)
 }
 
 // TokenGenerator creates session tokens
