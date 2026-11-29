@@ -2,7 +2,6 @@ package v1
 
 import (
 	"net/http"
-	"time"
 
 	"github.com/sohan-14/auth-system-go/internal/modules/auth/internal/usecase"
 	"github.com/sohan-14/auth-system-go/internal/platform/httpx"
@@ -11,26 +10,6 @@ import (
 type loginRequest struct {
 	Email    string `json:"email"`
 	Password string `json:"password"`
-}
-
-type userResponse struct {
-	ID        string    `json:"id"`
-	Email     string    `json:"email"`
-	CreatedAt time.Time `json:"created_at"`
-	UpdatedAt time.Time `json:"updated_at"`
-}
-
-type sessionResponse struct {
-	ID        string    `json:"id"`
-	Token     string    `json:"token"`
-	UserID    string    `json:"user_id"`
-	CreatedAt time.Time `json:"created_at"`
-	ExpiresAt time.Time `json:"expires_at"`
-}
-
-type loginResponse struct {
-	userResponse    `json:"user"`
-	sessionResponse `json:"session"`
 }
 
 // Login handles POST /auth/login. It only decodes and maps
