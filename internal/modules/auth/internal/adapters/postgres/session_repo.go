@@ -45,9 +45,9 @@ func (repository *SessionRepository) Create(
 // GetByTokenHash returns the unexpired session, or domain.ErrSessionInvalid.
 func (repository *SessionRepository) GetByTokenHash(
 	ctx context.Context,
-	token string,
+	tokenHash string,
 ) (*domain.Session, error) {
-	session, err := repository.q.GetSessionByTokenHash(ctx, token)
+	session, err := repository.q.GetSessionByTokenHash(ctx, tokenHash)
 	switch {
 	case err == nil:
 		return &domain.Session{
@@ -62,5 +62,15 @@ func (repository *SessionRepository) GetByTokenHash(
 	default:
 		return nil, apperr.Internal("get session", err)
 	}
+}
 
+// Delete removes the session with the given token hash.
+func (repository *SessionRepository) Delete(
+	ctx context.Context,
+	tokenHash string,
+) error {
+	if err := repository.q.DeleteSession(ctx, tokenHash); err != nil {
+		return apperr.Internal("delete session", err)
+	}
+	return nil
 }

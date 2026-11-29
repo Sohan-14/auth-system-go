@@ -8,7 +8,8 @@ import (
 
 // Identity is the authenticated caller.
 type Identity struct {
-	UserID uuid.UUID
+	UserID      uuid.UUID
+	SessionHash string
 }
 
 type ctxKey struct{}

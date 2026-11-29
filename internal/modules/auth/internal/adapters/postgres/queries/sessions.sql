@@ -10,3 +10,6 @@ SELECT *
 FROM sessions
 WHERE token_hash = $1
   AND expires_at > now();
+-- name: DeleteSession :exec
+DELETE FROM sessions
+WHERE token_hash = $1;

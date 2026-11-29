@@ -37,6 +37,7 @@ func New(
 	loginUsecase := usecase.NewLogin(userRepository, hasher)
 	sessionUsecase := usecase.NewSession(sessionRepository, tokenGenerator)
 	meUsecase := usecase.NewMe(userRepository)
+	logoutUsecase := usecase.NewLogout(sessionRepository)
 
 	authenticateUsecase := usecase.NewAuthenticate(sessionRepository, tokenGenerator)
 
@@ -46,6 +47,7 @@ func New(
 			loginUsecase,
 			sessionUsecase,
 			meUsecase,
+			logoutUsecase,
 			errorWriter,
 		),
 		authenticate: authenticateUsecase,
@@ -61,7 +63,8 @@ func (m *Module) Verifier() func(ctx context.Context, rawToken string) (context.
 			return ctx, err
 		}
 		return authctx.With(ctx, authctx.Identity{
-			UserID: session.UserID,
+			UserID:      session.UserID,
+			SessionHash: session.Token,
 		}), nil
 	}
 }
