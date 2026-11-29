@@ -5,6 +5,7 @@ import (
 	v1 "github.com/sohan-14/auth-system-go/internal/modules/auth/internal/adapters/http/v1"
 	"github.com/sohan-14/auth-system-go/internal/modules/auth/internal/adapters/password"
 	"github.com/sohan-14/auth-system-go/internal/modules/auth/internal/adapters/postgres"
+	"github.com/sohan-14/auth-system-go/internal/modules/auth/internal/adapters/token"
 	"github.com/sohan-14/auth-system-go/internal/modules/auth/internal/usecase"
 	"github.com/sohan-14/auth-system-go/internal/platform/httpx"
 	"github.com/sohan-14/auth-system-go/internal/platform/router"
@@ -21,15 +22,20 @@ func New(
 	errorWriter *httpx.ErrorWriter,
 ) *Module {
 	userRepository := postgres.NewUserRepository(pool)
+	sessionRepository := postgres.NewSessionRepository(pool)
+
 	hasher := password.NewArgon2idHasher()
+	tokenGenerator := token.NewGenerator()
 
 	registerUsecase := usecase.NewRegister(userRepository, hasher)
 	loginUsecase := usecase.NewLogin(userRepository, hasher)
+	sessionUsecase := usecase.NewSession(sessionRepository, tokenGenerator)
 
 	return &Module{
 		v1Handler: v1.NewHandler(
 			registerUsecase,
 			loginUsecase,
+			sessionUsecase,
 			errorWriter,
 		),
 	}

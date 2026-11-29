@@ -9,6 +9,7 @@ import (
 type Handler struct {
 	register *usecase.Register
 	login    *usecase.Login
+	session  *usecase.Session
 	ew       *httpx.ErrorWriter
 }
 
@@ -16,7 +17,13 @@ type Handler struct {
 func NewHandler(
 	register *usecase.Register,
 	login *usecase.Login,
+	session *usecase.Session,
 	ew *httpx.ErrorWriter,
 ) *Handler {
-	return &Handler{register: register, login: login, ew: ew}
+	return &Handler{
+		register: register,
+		login:    login,
+		session:  session,
+		ew:       ew,
+	}
 }

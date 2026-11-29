@@ -17,7 +17,10 @@ func NewLogin(
 	userRepository UserRepository,
 	hasher PasswordHasher,
 ) *Login {
-	return &Login{userRepository: userRepository, hasher: hasher}
+	return &Login{
+		userRepository: userRepository,
+		hasher:         hasher,
+	}
 }
 
 // LoginInput is the raw data for registration.

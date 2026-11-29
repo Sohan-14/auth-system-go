@@ -17,3 +17,13 @@ type PasswordHasher interface {
 	Hash(password string) (string, error)
 	Verify(hash, password string) (bool, error)
 }
+
+// SessionRepository stores sessions port
+type SessionRepository interface {
+	Create(ctx context.Context, s domain.SessionParams) (*domain.Session, error)
+}
+
+// TokenGenerator creates session tokens
+type TokenGenerator interface {
+	New() (token string, hash string)
+}
