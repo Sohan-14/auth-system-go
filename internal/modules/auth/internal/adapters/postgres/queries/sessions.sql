@@ -16,3 +16,7 @@ WHERE token_hash = $1;
 -- name: DeleteUserSessions :exec
 DELETE FROM sessions
 WHERE user_id = $1;
+-- name: DeleteUserSessionsExceptCurrent :exec
+DELETE FROM sessions
+WHERE user_id = $1
+  AND token_hash != $2;

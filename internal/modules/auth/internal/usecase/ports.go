@@ -12,6 +12,7 @@ type UserRepository interface {
 	Create(ctx context.Context, userParams *domain.UserParams) (*domain.User, error)
 	GetByEmail(ctx context.Context, email string) (*domain.User, error)
 	GetByID(ctx context.Context, id uuid.UUID) (*domain.User, error)
+	UpdatePasswordHash(ctx context.Context, id uuid.UUID, passwordHash string) error
 }
 
 // PasswordHasher turns a plaintext password into a storable hash. and verify also
@@ -26,6 +27,7 @@ type SessionRepository interface {
 	GetByTokenHash(ctx context.Context, tokenHash string) (*domain.Session, error)
 	Delete(ctx context.Context, tokenHash string) error
 	DeleteAllByUser(ctx context.Context, userID uuid.UUID) error
+	DeleteAllByUserExceptCurrent(ctx context.Context, userID uuid.UUID, tokenHash string) error
 }
 
 // TokenGenerator creates session tokens

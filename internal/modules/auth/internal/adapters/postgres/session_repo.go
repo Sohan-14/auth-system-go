@@ -76,13 +76,28 @@ func (repository *SessionRepository) Delete(
 	return nil
 }
 
-// DeleteAllByUser removes the session with the given token hash.
+// DeleteAllByUser removes the sessions for the user
 func (repository *SessionRepository) DeleteAllByUser(
 	ctx context.Context,
 	userId uuid.UUID,
 ) error {
 	if err := repository.q.DeleteUserSessions(ctx, userId); err != nil {
 		return apperr.Internal("delete user sessions", err)
+	}
+	return nil
+}
+
+// DeleteAllByUserExceptCurrent removes the session user except current one
+func (repository *SessionRepository) DeleteAllByUserExceptCurrent(
+	ctx context.Context,
+	userID uuid.UUID,
+	tokenHash string,
+) error {
+	if err := repository.q.DeleteUserSessionsExceptCurrent(ctx, db.DeleteUserSessionsExceptCurrentParams{
+		UserID:    userID,
+		TokenHash: tokenHash,
+	}); err != nil {
+		return apperr.Internal("delete user sessions except current", err)
 	}
 	return nil
 }

@@ -7,12 +7,13 @@ import (
 
 // Handler serves the v1 auth endpoints.
 type Handler struct {
-	register *usecase.Register
-	login    *usecase.Login
-	session  *usecase.Session
-	me       *usecase.Me
-	logout   *usecase.Logout
-	ew       *httpx.ErrorWriter
+	register       *usecase.Register
+	login          *usecase.Login
+	session        *usecase.Session
+	me             *usecase.Me
+	logout         *usecase.Logout
+	changePassword *usecase.ChangePassword
+	ew             *httpx.ErrorWriter
 }
 
 // NewHandler build the handler for v1 with usecases and error writer
@@ -22,14 +23,16 @@ func NewHandler(
 	session *usecase.Session,
 	me *usecase.Me,
 	logout *usecase.Logout,
+	changePassword *usecase.ChangePassword,
 	ew *httpx.ErrorWriter,
 ) *Handler {
 	return &Handler{
-		register: register,
-		login:    login,
-		session:  session,
-		me:       me,
-		logout:   logout,
-		ew:       ew,
+		register:       register,
+		login:          login,
+		session:        session,
+		me:             me,
+		logout:         logout,
+		changePassword: changePassword,
+		ew:             ew,
 	}
 }

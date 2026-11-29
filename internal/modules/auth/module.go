@@ -38,6 +38,7 @@ func New(
 	sessionUsecase := usecase.NewSession(sessionRepository, tokenGenerator)
 	meUsecase := usecase.NewMe(userRepository)
 	logoutUsecase := usecase.NewLogout(sessionRepository)
+	changePasswordUsecase := usecase.NewChangePassword(userRepository, sessionRepository, hasher, tokenGenerator)
 
 	authenticateUsecase := usecase.NewAuthenticate(sessionRepository, tokenGenerator)
 
@@ -48,6 +49,7 @@ func New(
 			sessionUsecase,
 			meUsecase,
 			logoutUsecase,
+			changePasswordUsecase,
 			errorWriter,
 		),
 		authenticate: authenticateUsecase,

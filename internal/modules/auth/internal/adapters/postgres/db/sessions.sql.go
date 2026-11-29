@@ -66,6 +66,22 @@ func (q *Queries) DeleteUserSessions(ctx context.Context, userID uuid.UUID) erro
 	return err
 }
 
+const deleteUserSessionsExceptCurrent = `-- name: DeleteUserSessionsExceptCurrent :exec
+DELETE FROM sessions
+WHERE user_id = $1
+  AND token_hash != $2
+`
+
+type DeleteUserSessionsExceptCurrentParams struct {
+	UserID    uuid.UUID
+	TokenHash string
+}
+
+func (q *Queries) DeleteUserSessionsExceptCurrent(ctx context.Context, arg DeleteUserSessionsExceptCurrentParams) error {
+	_, err := q.db.Exec(ctx, deleteUserSessionsExceptCurrent, arg.UserID, arg.TokenHash)
+	return err
+}
+
 const getSessionByTokenHash = `-- name: GetSessionByTokenHash :one
 SELECT id, user_id, token_hash, expires_at, created_at
 FROM sessions
