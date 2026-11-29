@@ -18,6 +18,7 @@ func Load(getenv func(string) string) (Config, error) {
 		HTTP:     loadHTTP(r),
 		Logger:   loadLogger(r),
 		Database: loadDatabase(r),
+		Auth:     loadAuth(r),
 	}
 
 	if err := errors.Join(r.errs...); err != nil {
@@ -70,5 +71,11 @@ func loadDatabase(r *reader) Database {
 		ConnectTimeout:  optional(r, envDBConnectTimeout, 5*time.Second, asDuration),
 		StartupTimeout:  optional(r, envDBStartupTimeout, 15*time.Second, asDuration),
 		HealthTimeout:   optional(r, envDBHealthTimeout, 3*time.Second, asDuration),
+	}
+}
+
+func loadAuth(r *reader) Auth {
+	return Auth{
+		SessionTTL: optional(r, envDBMaxConnLife, 30*24*time.Hour, asDuration),
 	}
 }

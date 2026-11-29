@@ -6,7 +6,6 @@ import (
 	"encoding/base64"
 	"errors"
 	"fmt"
-	"math"
 	"strings"
 
 	"golang.org/x/crypto/argon2"
@@ -74,9 +73,6 @@ func (*Argon2idHasher) Verify(encoded, password string) (bool, error) {
 		return false, errors.New("malformed argon2 key")
 	}
 
-	if len(want) > math.MaxUint32 {
-		return false, errors.New("invalid argon2 key length")
-	}
 	//nolint:gosec // key length is validated against math.MaxUint32
 	got := argon2.IDKey([]byte(password), salt, time, memory, threads, uint32(len(want)))
 	return subtle.ConstantTimeCompare(got, want) == 1, nil

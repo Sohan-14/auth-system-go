@@ -1,6 +1,7 @@
 package middleware
 
 import (
+	"context"
 	"errors"
 	"fmt"
 	"log/slog"
@@ -16,7 +17,7 @@ func Recover(log *slog.Logger, onError ErrorHandler) Middleware {
 		return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 			sw := &statusWriter{ResponseWriter: w}
 
-			defer func() {
+			defer func(ctx context.Context) {
 				rec := recover()
 				if rec == nil {
 					return
@@ -25,7 +26,7 @@ func Recover(log *slog.Logger, onError ErrorHandler) Middleware {
 					panic(rec) // deliberate abort; let net/http handle it
 				}
 
-				log.ErrorContext(r.Context(), "panic recovered",
+				log.ErrorContext(ctx, "panic recovered",
 					"panic", fmt.Sprint(rec),
 					"stack", string(debug.Stack()),
 				)
@@ -33,7 +34,7 @@ func Recover(log *slog.Logger, onError ErrorHandler) Middleware {
 					return
 				}
 				onError(sw, r, apperr.Internal("panic", fmt.Errorf("%v", rec)))
-			}()
+			}(r.Context())
 
 			next.ServeHTTP(sw, r)
 		})

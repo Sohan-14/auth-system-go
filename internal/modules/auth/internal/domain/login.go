@@ -6,7 +6,7 @@ import "github.com/sohan-14/auth-system-go/internal/apperr"
 // email. All field problems are reported together.
 func ParseLogin(rawEmail, password string) (string, error) {
 	email, emailErr := parseEmail(rawEmail)
-	passErr := checkPassword(password)
+	passErr := checkPassword(password, "password")
 
 	var fields []apperr.FieldError
 	if emailErr != nil {

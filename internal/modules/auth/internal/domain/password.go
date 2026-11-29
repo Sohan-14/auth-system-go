@@ -13,17 +13,21 @@ const (
 )
 
 // checkPassword is never trimmed: spaces are legitimate password characters.
-func checkPassword(password string) *apperr.FieldError {
+func checkPassword(password string, field string) *apperr.FieldError {
 	n := utf8.RuneCountInString(password)
+
+	if field == "" {
+		field = "password"
+	}
 
 	switch {
 	case n == 0:
-		return &apperr.FieldError{Field: "password", Code: "required", Message: "Password is required."}
+		return &apperr.FieldError{Field: field, Code: "required", Message: "Password is required."}
 	case n < minPasswordLen:
-		return &apperr.FieldError{Field: "password", Code: "too_short",
+		return &apperr.FieldError{Field: field, Code: "too_short",
 			Message: fmt.Sprintf("Password must be at least %d characters.", minPasswordLen)}
 	case n > maxPasswordLen:
-		return &apperr.FieldError{Field: "password", Code: "too_long",
+		return &apperr.FieldError{Field: field, Code: "too_long",
 			Message: fmt.Sprintf("Password must be at most %d characters.", maxPasswordLen)}
 	}
 	return nil

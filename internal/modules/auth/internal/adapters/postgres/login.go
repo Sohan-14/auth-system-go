@@ -22,8 +22,8 @@ func (repository *UserRepository) GetByEmail(
 			ID:           user.ID,
 			Email:        user.Email,
 			PasswordHash: user.PasswordHash,
-			CreatedAt:    user.CreatedAt.Time,
-			UpdatedAt:    user.UpdatedAt.Time,
+			CreatedAt:    user.CreatedAt,
+			UpdatedAt:    user.UpdatedAt,
 		}, nil
 	case errors.Is(err, pgx.ErrNoRows):
 		return nil, domain.ErrUserNotFound
