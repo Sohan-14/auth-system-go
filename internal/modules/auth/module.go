@@ -3,13 +3,13 @@ package auth
 import (
 	"context"
 
-	"github.com/jackc/pgx/v5/pgxpool"
 	v1 "github.com/sohan-14/auth-system-go/internal/modules/auth/internal/adapters/http/v1"
 	"github.com/sohan-14/auth-system-go/internal/modules/auth/internal/adapters/password"
 	"github.com/sohan-14/auth-system-go/internal/modules/auth/internal/adapters/postgres"
 	"github.com/sohan-14/auth-system-go/internal/modules/auth/internal/adapters/token"
 	"github.com/sohan-14/auth-system-go/internal/modules/auth/internal/usecase"
 	"github.com/sohan-14/auth-system-go/internal/platform/authctx"
+	"github.com/sohan-14/auth-system-go/internal/platform/database"
 	"github.com/sohan-14/auth-system-go/internal/platform/httpx"
 	"github.com/sohan-14/auth-system-go/internal/platform/middleware"
 	"github.com/sohan-14/auth-system-go/internal/platform/router"
@@ -24,21 +24,26 @@ type Module struct {
 
 // New wires adapters, use cases and the HTTP handler.
 func New(
-	pool *pgxpool.Pool,
+	database *database.Database,
 	errorWriter *httpx.ErrorWriter,
 ) *Module {
-	userRepository := postgres.NewUserRepository(pool)
-	sessionRepository := postgres.NewSessionRepository(pool)
+	userRepository := postgres.NewUserRepository(database)
+	sessionRepository := postgres.NewSessionRepository(database)
 
 	hasher := password.NewArgon2idHasher()
 	tokenGenerator := token.NewGenerator()
 
 	registerUsecase := usecase.NewRegister(userRepository, hasher)
-	loginUsecase := usecase.NewLogin(userRepository, hasher)
-	sessionUsecase := usecase.NewSession(sessionRepository, tokenGenerator)
+	loginUsecase := usecase.NewLogin(userRepository, sessionRepository, hasher, tokenGenerator)
 	meUsecase := usecase.NewMe(userRepository)
 	logoutUsecase := usecase.NewLogout(sessionRepository)
-	changePasswordUsecase := usecase.NewChangePassword(userRepository, sessionRepository, hasher, tokenGenerator)
+	changePasswordUsecase := usecase.NewChangePassword(
+		database,
+		userRepository,
+		sessionRepository,
+		hasher,
+		tokenGenerator,
+	)
 
 	authenticateUsecase := usecase.NewAuthenticate(sessionRepository, tokenGenerator)
 
@@ -46,7 +51,6 @@ func New(
 		v1Handler: v1.NewHandler(
 			registerUsecase,
 			loginUsecase,
-			sessionUsecase,
 			meUsecase,
 			logoutUsecase,
 			changePasswordUsecase,

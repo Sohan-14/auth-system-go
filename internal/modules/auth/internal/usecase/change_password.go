@@ -10,6 +10,7 @@ import (
 
 // ChangePassword replaces a user's password and ends all their sessions.
 type ChangePassword struct {
+	tx                TxManager
 	userRepository    UserRepository
 	sessionRepository SessionRepository
 	hasher            PasswordHasher
@@ -18,12 +19,14 @@ type ChangePassword struct {
 
 // NewChangePassword build ChangePassword
 func NewChangePassword(
+	tx TxManager,
 	userRepository UserRepository,
 	sessionRepository SessionRepository,
 	hasher PasswordHasher,
 	tokenGenerator TokenGenerator,
 ) *ChangePassword {
 	return &ChangePassword{
+		tx:                tx,
 		userRepository:    userRepository,
 		sessionRepository: sessionRepository,
 		hasher:            hasher,
@@ -67,13 +70,10 @@ func (c *ChangePassword) Update(
 		return apperr.Internal("hash password", err)
 	}
 
-	if err := c.userRepository.UpdatePasswordHash(ctx, in.UserID, newPasswordHash); err != nil {
-		return err
-	}
-
-	if err := c.sessionRepository.DeleteAllByUserExceptCurrent(ctx, in.UserID, in.SessionHash); err != nil {
-		return err
-	}
-
-	return nil
+	return c.tx.WithinTx(ctx, func(ctx context.Context) error {
+		if err := c.userRepository.UpdatePasswordHash(ctx, in.UserID, newPasswordHash); err != nil {
+			return err
+		}
+		return c.sessionRepository.DeleteAllByUserExceptCurrent(ctx, in.UserID, in.SessionHash)
+	})
 }

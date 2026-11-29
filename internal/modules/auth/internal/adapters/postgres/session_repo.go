@@ -6,10 +6,10 @@ import (
 
 	"github.com/google/uuid"
 	"github.com/jackc/pgx/v5"
-	"github.com/jackc/pgx/v5/pgxpool"
 	"github.com/sohan-14/auth-system-go/internal/apperr"
 	"github.com/sohan-14/auth-system-go/internal/modules/auth/internal/adapters/postgres/db"
 	"github.com/sohan-14/auth-system-go/internal/modules/auth/internal/domain"
+	"github.com/sohan-14/auth-system-go/internal/platform/database"
 )
 
 // SessionRepository stores sessions in PostgreSQL.
@@ -18,8 +18,8 @@ type SessionRepository struct {
 }
 
 // NewSessionRepository build the SessionRepository
-func NewSessionRepository(pool *pgxpool.Pool) *SessionRepository {
-	return &SessionRepository{q: db.New(pool)}
+func NewSessionRepository(database *database.Database) *SessionRepository {
+	return &SessionRepository{q: db.New(database)}
 }
 
 // Create stores session into db.
@@ -70,9 +70,15 @@ func (repository *SessionRepository) Delete(
 	ctx context.Context,
 	tokenHash string,
 ) error {
-	if err := repository.q.DeleteSession(ctx, tokenHash); err != nil {
+	rowsAffected, err := repository.q.DeleteSession(ctx, tokenHash)
+	if err != nil {
 		return apperr.Internal("delete session", err)
 	}
+
+	if rowsAffected == 0 {
+		return domain.ErrSessionInvalid
+	}
+
 	return nil
 }
 
@@ -81,9 +87,16 @@ func (repository *SessionRepository) DeleteAllByUser(
 	ctx context.Context,
 	userId uuid.UUID,
 ) error {
-	if err := repository.q.DeleteUserSessions(ctx, userId); err != nil {
+	rowsAffected, err := repository.q.DeleteUserSessions(ctx, userId)
+
+	if err != nil {
 		return apperr.Internal("delete user sessions", err)
 	}
+
+	if rowsAffected == 0 {
+		return domain.ErrSessionInvalid
+	}
+
 	return nil
 }
 
@@ -93,11 +106,17 @@ func (repository *SessionRepository) DeleteAllByUserExceptCurrent(
 	userID uuid.UUID,
 	tokenHash string,
 ) error {
-	if err := repository.q.DeleteUserSessionsExceptCurrent(ctx, db.DeleteUserSessionsExceptCurrentParams{
+	rowsAffected, err := repository.q.DeleteUserSessionsExceptCurrent(ctx, db.DeleteUserSessionsExceptCurrentParams{
 		UserID:    userID,
 		TokenHash: tokenHash,
-	}); err != nil {
+	})
+	if err != nil {
 		return apperr.Internal("delete user sessions except current", err)
 	}
+
+	if rowsAffected == 0 {
+		return domain.ErrSessionInvalid
+	}
+
 	return nil
 }

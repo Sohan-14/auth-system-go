@@ -6,10 +6,10 @@ import (
 
 	"github.com/google/uuid"
 	"github.com/jackc/pgx/v5"
-	"github.com/jackc/pgx/v5/pgxpool"
 	"github.com/sohan-14/auth-system-go/internal/apperr"
 	"github.com/sohan-14/auth-system-go/internal/modules/auth/internal/adapters/postgres/db"
 	"github.com/sohan-14/auth-system-go/internal/modules/auth/internal/domain"
+	"github.com/sohan-14/auth-system-go/internal/platform/database"
 )
 
 // UserRepository stores users in PostgreSQL.
@@ -18,8 +18,8 @@ type UserRepository struct {
 }
 
 // NewUserRepository accepts a pool and build the UserRepository
-func NewUserRepository(pool *pgxpool.Pool) *UserRepository {
-	return &UserRepository{q: db.New(pool)}
+func NewUserRepository(database *database.Database) *UserRepository {
+	return &UserRepository{q: db.New(database)}
 }
 
 // GetByID returns the user with the given ID

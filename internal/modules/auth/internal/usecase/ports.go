@@ -35,3 +35,10 @@ type TokenGenerator interface {
 	New() (token string, hash string)
 	Hash(token string) string
 }
+
+// TxManager runs fn in one database transaction. Repository calls made with
+// the ctx given to fn commit or roll back together; an error from fn rolls
+// everything back and is returned unchanged.
+type TxManager interface {
+	WithinTx(ctx context.Context, fn func(ctx context.Context) error) error
+}

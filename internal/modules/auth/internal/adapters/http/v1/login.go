@@ -20,18 +20,13 @@ func (h *Handler) Login(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	user, err := h.login.GetByEmail(r.Context(), usecase.LoginInput{
+	user, session, err := h.login.GetByEmail(r.Context(), usecase.LoginInput{
 		Email:    req.Email,
 		Password: req.Password,
 	})
 	if err != nil {
 		h.ew.Write(w, r, err)
 		return
-	}
-
-	userSession, err := h.session.Create(r.Context(), user.ID)
-	if err != nil {
-		h.ew.Write(w, r, err)
 	}
 
 	if err := httpx.WriteJSON(w, http.StatusOK, loginResponse{
@@ -42,11 +37,11 @@ func (h *Handler) Login(w http.ResponseWriter, r *http.Request) {
 			UpdatedAt: user.UpdatedAt,
 		},
 		sessionResponse: sessionResponse{
-			ID:        userSession.ID.String(),
-			Token:     userSession.Token,
-			UserID:    userSession.UserID.String(),
-			CreatedAt: userSession.CreatedAt,
-			ExpiresAt: userSession.ExpiresAt,
+			ID:        session.ID.String(),
+			Token:     session.Token,
+			UserID:    session.UserID.String(),
+			CreatedAt: session.CreatedAt,
+			ExpiresAt: session.ExpiresAt,
 		},
 	}); err != nil {
 		h.ew.Write(w, r, err)

@@ -46,30 +46,36 @@ func (q *Queries) CreateSession(ctx context.Context, arg CreateSessionParams) (C
 	return i, err
 }
 
-const deleteSession = `-- name: DeleteSession :exec
+const deleteSession = `-- name: DeleteSession :execrows
 DELETE FROM sessions
 WHERE token_hash = $1
 `
 
-func (q *Queries) DeleteSession(ctx context.Context, tokenHash string) error {
-	_, err := q.db.Exec(ctx, deleteSession, tokenHash)
-	return err
+func (q *Queries) DeleteSession(ctx context.Context, tokenHash string) (int64, error) {
+	result, err := q.db.Exec(ctx, deleteSession, tokenHash)
+	if err != nil {
+		return 0, err
+	}
+	return result.RowsAffected(), nil
 }
 
-const deleteUserSessions = `-- name: DeleteUserSessions :exec
+const deleteUserSessions = `-- name: DeleteUserSessions :execrows
 DELETE FROM sessions
 WHERE user_id = $1
 `
 
-func (q *Queries) DeleteUserSessions(ctx context.Context, userID uuid.UUID) error {
-	_, err := q.db.Exec(ctx, deleteUserSessions, userID)
-	return err
+func (q *Queries) DeleteUserSessions(ctx context.Context, userID uuid.UUID) (int64, error) {
+	result, err := q.db.Exec(ctx, deleteUserSessions, userID)
+	if err != nil {
+		return 0, err
+	}
+	return result.RowsAffected(), nil
 }
 
-const deleteUserSessionsExceptCurrent = `-- name: DeleteUserSessionsExceptCurrent :exec
+const deleteUserSessionsExceptCurrent = `-- name: DeleteUserSessionsExceptCurrent :execrows
 DELETE FROM sessions
 WHERE user_id = $1
-  AND token_hash != $2
+  AND token_hash <> $2
 `
 
 type DeleteUserSessionsExceptCurrentParams struct {
@@ -77,9 +83,12 @@ type DeleteUserSessionsExceptCurrentParams struct {
 	TokenHash string
 }
 
-func (q *Queries) DeleteUserSessionsExceptCurrent(ctx context.Context, arg DeleteUserSessionsExceptCurrentParams) error {
-	_, err := q.db.Exec(ctx, deleteUserSessionsExceptCurrent, arg.UserID, arg.TokenHash)
-	return err
+func (q *Queries) DeleteUserSessionsExceptCurrent(ctx context.Context, arg DeleteUserSessionsExceptCurrentParams) (int64, error) {
+	result, err := q.db.Exec(ctx, deleteUserSessionsExceptCurrent, arg.UserID, arg.TokenHash)
+	if err != nil {
+		return 0, err
+	}
+	return result.RowsAffected(), nil
 }
 
 const getSessionByTokenHash = `-- name: GetSessionByTokenHash :one

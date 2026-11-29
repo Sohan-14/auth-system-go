@@ -10,13 +10,13 @@ SELECT *
 FROM sessions
 WHERE token_hash = $1
   AND expires_at > now();
--- name: DeleteSession :exec
+-- name: DeleteSession :execrows
 DELETE FROM sessions
 WHERE token_hash = $1;
--- name: DeleteUserSessions :exec
+-- name: DeleteUserSessions :execrows
 DELETE FROM sessions
 WHERE user_id = $1;
--- name: DeleteUserSessionsExceptCurrent :exec
+-- name: DeleteUserSessionsExceptCurrent :execrows
 DELETE FROM sessions
 WHERE user_id = $1
-  AND token_hash != $2;
+  AND token_hash <> $2;

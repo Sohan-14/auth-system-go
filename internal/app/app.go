@@ -82,7 +82,7 @@ func Run(ctx context.Context,
 	// api group
 	apiGroup := r.Group("/api")
 
-	authModule := auth.New(db.Pool(), errorWriter)
+	authModule := auth.New(db, errorWriter)
 	authModule.RegisterRoutes(apiGroup)
 
 	// server

@@ -9,7 +9,6 @@ import (
 type Handler struct {
 	register       *usecase.Register
 	login          *usecase.Login
-	session        *usecase.Session
 	me             *usecase.Me
 	logout         *usecase.Logout
 	changePassword *usecase.ChangePassword
@@ -20,7 +19,6 @@ type Handler struct {
 func NewHandler(
 	register *usecase.Register,
 	login *usecase.Login,
-	session *usecase.Session,
 	me *usecase.Me,
 	logout *usecase.Logout,
 	changePassword *usecase.ChangePassword,
@@ -29,7 +27,6 @@ func NewHandler(
 	return &Handler{
 		register:       register,
 		login:          login,
-		session:        session,
 		me:             me,
 		logout:         logout,
 		changePassword: changePassword,
