@@ -26,3 +26,21 @@ func (h *Handler) Logout(w http.ResponseWriter, r *http.Request) {
 	}
 
 }
+
+// LogoutAll handles POST /auth/logout-all. It ends every session of the caller.
+func (h *Handler) LogoutAll(w http.ResponseWriter, r *http.Request) {
+	id, ok := authctx.From(r.Context())
+	if !ok {
+		h.ew.Write(w, r, apperr.Internal("logout all without identity", nil))
+		return
+	}
+
+	if err := h.logout.DeleteSessionsByUser(r.Context(), id.UserID); err != nil {
+		h.ew.Write(w, r, err)
+		return
+	}
+
+	if err := httpx.WriteJSON(w, http.StatusNoContent, nil); err != nil {
+		h.ew.Write(w, r, err)
+	}
+}

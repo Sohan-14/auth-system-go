@@ -1,6 +1,10 @@
 package usecase
 
-import "context"
+import (
+	"context"
+
+	"github.com/google/uuid"
+)
 
 // Logout ends the session.
 type Logout struct {
@@ -16,10 +20,18 @@ func NewLogout(
 	}
 }
 
-// DeleteSession deletes the session. It is idempotent: logging out twice is fine.
+// DeleteSession deletes the session
 func (l *Logout) DeleteSession(
 	ctx context.Context,
 	tokenHash string,
 ) error {
 	return l.sessionRepository.Delete(ctx, tokenHash)
+}
+
+// DeleteSessionsByUser deletes all sessions by the user
+func (l *Logout) DeleteSessionsByUser(
+	ctx context.Context,
+	userID uuid.UUID,
+) error {
+	return l.sessionRepository.DeleteAllByUser(ctx, userID)
 }

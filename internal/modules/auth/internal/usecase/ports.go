@@ -25,6 +25,7 @@ type SessionRepository interface {
 	Create(ctx context.Context, sessionParams domain.SessionParams) (*domain.Session, error)
 	GetByTokenHash(ctx context.Context, tokenHash string) (*domain.Session, error)
 	Delete(ctx context.Context, tokenHash string) error
+	DeleteAllByUser(ctx context.Context, userID uuid.UUID) error
 }
 
 // TokenGenerator creates session tokens

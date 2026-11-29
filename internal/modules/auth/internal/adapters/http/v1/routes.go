@@ -11,4 +11,5 @@ func (h *Handler) Routes(public, protected *router.Router) {
 	// protected routes
 	protected.HandleFunc("GET /me", h.Me)
 	protected.HandleFunc("POST /logout", h.Logout)
+	protected.HandleFunc("POST /logout-all", h.LogoutAll)
 }

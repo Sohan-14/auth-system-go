@@ -4,6 +4,7 @@ import (
 	"context"
 	"errors"
 
+	"github.com/google/uuid"
 	"github.com/jackc/pgx/v5"
 	"github.com/jackc/pgx/v5/pgxpool"
 	"github.com/sohan-14/auth-system-go/internal/apperr"
@@ -71,6 +72,17 @@ func (repository *SessionRepository) Delete(
 ) error {
 	if err := repository.q.DeleteSession(ctx, tokenHash); err != nil {
 		return apperr.Internal("delete session", err)
+	}
+	return nil
+}
+
+// DeleteAllByUser removes the session with the given token hash.
+func (repository *SessionRepository) DeleteAllByUser(
+	ctx context.Context,
+	userId uuid.UUID,
+) error {
+	if err := repository.q.DeleteUserSessions(ctx, userId); err != nil {
+		return apperr.Internal("delete user sessions", err)
 	}
 	return nil
 }
