@@ -10,6 +10,7 @@ type Handler struct {
 	register *usecase.Register
 	login    *usecase.Login
 	session  *usecase.Session
+	me       *usecase.Me
 	ew       *httpx.ErrorWriter
 }
 
@@ -18,12 +19,14 @@ func NewHandler(
 	register *usecase.Register,
 	login *usecase.Login,
 	session *usecase.Session,
+	me *usecase.Me,
 	ew *httpx.ErrorWriter,
 ) *Handler {
 	return &Handler{
 		register: register,
 		login:    login,
 		session:  session,
+		me:       me,
 		ew:       ew,
 	}
 }

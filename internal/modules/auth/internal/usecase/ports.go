@@ -3,6 +3,7 @@ package usecase
 import (
 	"context"
 
+	"github.com/google/uuid"
 	"github.com/sohan-14/auth-system-go/internal/modules/auth/internal/domain"
 )
 
@@ -10,6 +11,7 @@ import (
 type UserRepository interface {
 	Create(ctx context.Context, userParams *domain.UserParams) (*domain.User, error)
 	GetByEmail(ctx context.Context, email string) (*domain.User, error)
+	GetByID(ctx context.Context, id uuid.UUID) (*domain.User, error)
 }
 
 // PasswordHasher turns a plaintext password into a storable hash. and verify also
@@ -21,9 +23,11 @@ type PasswordHasher interface {
 // SessionRepository stores sessions port
 type SessionRepository interface {
 	Create(ctx context.Context, s domain.SessionParams) (*domain.Session, error)
+	GetByTokenHash(ctx context.Context, hash string) (*domain.Session, error)
 }
 
 // TokenGenerator creates session tokens
 type TokenGenerator interface {
 	New() (token string, hash string)
+	Hash(token string) string
 }

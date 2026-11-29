@@ -9,4 +9,6 @@ var (
 	ErrUserNotFound = apperr.NotFound("user_not_found", "User not found.")
 	// ErrInvalidCredentials return the unauthorized error
 	ErrInvalidCredentials = apperr.Unauthorized("invalid_credentials", "Email or password is incorrect.")
+	// ErrSessionInvalid covers unknown, expired and deleted sessions alike.
+	ErrSessionInvalid = apperr.Unauthorized("invalid_session", "Session is invalid or has expired.")
 )

@@ -5,3 +5,8 @@ RETURNING id,
   user_id,
   created_at,
   expires_at;
+-- name: GetSessionByTokenHash :one
+SELECT *
+FROM sessions
+WHERE token_hash = $1
+  AND expires_at > now();

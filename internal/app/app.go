@@ -79,8 +79,11 @@ func Run(ctx context.Context,
 		middleware.MaxBodySize(cfg.HTTP.MaxBodyBytes, errorWriter.Write),
 	)
 
+	// api group
+	apiGroup := r.Group("/api")
+
 	authModule := auth.New(db.Pool(), errorWriter)
-	authModule.RegisterRoutes(r)
+	authModule.RegisterRoutes(apiGroup)
 
 	// server
 	srv := httpserver.New(&cfg.HTTP, log, handler)

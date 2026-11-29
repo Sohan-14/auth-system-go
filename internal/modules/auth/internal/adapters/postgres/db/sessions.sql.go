@@ -45,3 +45,23 @@ func (q *Queries) CreateSession(ctx context.Context, arg CreateSessionParams) (C
 	)
 	return i, err
 }
+
+const getSessionByTokenHash = `-- name: GetSessionByTokenHash :one
+SELECT id, user_id, token_hash, expires_at, created_at
+FROM sessions
+WHERE token_hash = $1
+  AND expires_at > now()
+`
+
+func (q *Queries) GetSessionByTokenHash(ctx context.Context, tokenHash string) (Session, error) {
+	row := q.db.QueryRow(ctx, getSessionByTokenHash, tokenHash)
+	var i Session
+	err := row.Scan(
+		&i.ID,
+		&i.UserID,
+		&i.TokenHash,
+		&i.ExpiresAt,
+		&i.CreatedAt,
+	)
+	return i, err
+}
