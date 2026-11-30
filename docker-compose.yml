@@ -20,6 +20,10 @@ services:
       timeout: 3s
       retries: 10
       start_period: 15s
-
+  mailpit:
+    image: axllent/mailpit
+    ports:
+      - "1025:1025" # SMTP
+      - "8025:8025" # web UI: read the emails at http://localhost:8025
 volumes:
   auth_system_go_pgdata:

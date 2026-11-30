@@ -16,6 +16,7 @@ import (
 	"github.com/sohan-14/auth-system-go/internal/platform/httpserver"
 	"github.com/sohan-14/auth-system-go/internal/platform/httpx"
 	"github.com/sohan-14/auth-system-go/internal/platform/logger"
+	"github.com/sohan-14/auth-system-go/internal/platform/mailer"
 	"github.com/sohan-14/auth-system-go/internal/platform/middleware"
 	"github.com/sohan-14/auth-system-go/internal/platform/router"
 	"golang.org/x/sync/errgroup"
@@ -80,10 +81,18 @@ func Run(ctx context.Context,
 		middleware.MaxBodySize(cfg.HTTP.MaxBodyBytes, errorWriter.Write),
 	)
 
+	// SMTP Mailer
+	smtpMailer, err := mailer.NewSMTP(&cfg.Mail)
+	if err != nil {
+		return err
+	}
+
+	_ = smtpMailer.Send(ctx, mailer.Message{To: "me@example.com", Subject: "test", Text: "hello"})
+
 	// api group
 	apiGroup := r.Group("/api")
 
-	authModule := auth.New(db, &cfg.Auth, errorWriter, log)
+	authModule := auth.New(db, &cfg.Auth, errorWriter, log, smtpMailer)
 	authModule.RegisterRoutes(apiGroup)
 
 	// server

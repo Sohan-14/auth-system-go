@@ -14,6 +14,7 @@ import (
 	"github.com/sohan-14/auth-system-go/internal/platform/config"
 	"github.com/sohan-14/auth-system-go/internal/platform/database"
 	"github.com/sohan-14/auth-system-go/internal/platform/httpx"
+	"github.com/sohan-14/auth-system-go/internal/platform/mailer"
 	"github.com/sohan-14/auth-system-go/internal/platform/middleware"
 	"github.com/sohan-14/auth-system-go/internal/platform/router"
 )
@@ -28,6 +29,7 @@ type Module struct {
 	errorWriter     *httpx.ErrorWriter
 	log             *slog.Logger
 	authConfig      *config.Auth
+	mailer          mailer.Mailer
 }
 
 // New wires adapters, use cases and the HTTP handler.
@@ -36,7 +38,9 @@ func New(
 	authConfig *config.Auth,
 	errorWriter *httpx.ErrorWriter,
 	log *slog.Logger,
+	mailer mailer.Mailer,
 ) *Module {
+
 	userRepository := postgres.NewUserRepository(database)
 	sessionRepository := postgres.NewSessionRepository(database)
 
@@ -72,6 +76,7 @@ func New(
 		errorWriter:     errorWriter,
 		log:             log,
 		authConfig:      authConfig,
+		mailer:          mailer,
 	}
 }
 
