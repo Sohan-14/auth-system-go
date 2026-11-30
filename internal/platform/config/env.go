@@ -36,4 +36,12 @@ const (
 
 	// auth
 	envSessionTTL = "AUTH_SESSION_TTL"
+
+	// Mailer
+	envMailHost     = "MAIL_HOST"
+	envMailPort     = "MAIL_PORT"
+	envMailUsername = "MAIL_USERNAME"
+	envMailPassword = "MAIL_PASSWORD"
+	envMailFrom     = "MAIL_FROM"
+	envMailTLS      = "MAIL_TLS"
 )

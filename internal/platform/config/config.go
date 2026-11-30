@@ -12,6 +12,7 @@ type Config struct {
 	Logger   Logger
 	Database Database
 	Auth     Auth
+	Mail     Mail
 }
 
 // Environment is the deployment environment the process runs in.
@@ -77,4 +78,24 @@ type Database struct {
 // Auth holds auth settings.
 type Auth struct {
 	SessionTTL time.Duration
+}
+
+// MailTLS is how the SMTP connection is secured.
+type MailTLS string
+
+const (
+	// MailTLSNone sends without encryption (local development only).
+	MailTLSNone MailTLS = "none"
+	// MailTLSStartTLS requires STARTTLS (typically port 587).
+	MailTLSStartTLS MailTLS = "starttls"
+)
+
+// Mail holds SMTP settings.
+type Mail struct {
+	Host     string
+	Port     int
+	Username string
+	Password string
+	From     string
+	TLS      MailTLS
 }

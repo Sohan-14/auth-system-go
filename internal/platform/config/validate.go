@@ -4,6 +4,7 @@ import (
 	"errors"
 	"fmt"
 	"net"
+	"net/mail"
 	"net/url"
 	"strconv"
 	"strings"
@@ -20,6 +21,7 @@ func (c *Config) validate() error {
 		c.Logger.validate(c.App.Environment),
 		c.Database.validate(c.App.Environment),
 		c.Auth.validate(),
+		c.Mail.validate(c.App.Environment),
 	)
 }
 
@@ -133,6 +135,24 @@ func (db *Database) validateURL(env Environment) error {
 func (auth *Auth) validate() error {
 	errs := []error{
 		positive(envSessionTTL, auth.SessionTTL),
+	}
+	return errors.Join(errs...)
+}
+
+func (m *Mail) validate(env Environment) error {
+	var errs []error
+
+	if m.Port < 1 || m.Port > 65535 {
+		errs = append(errs, fmt.Errorf("%s: must be between 1 and 65535, got %d", envMailPort, m.Port))
+	}
+	if _, err := mail.ParseAddress(m.From); err != nil {
+		errs = append(errs, fmt.Errorf("%s: must be a valid email address", envMailFrom))
+	}
+	if (m.Username == "") != (m.Password == "") {
+		errs = append(errs, fmt.Errorf("%s and %s must be set together", envMailUsername, envMailPassword))
+	}
+	if env == Production && m.TLS != MailTLSStartTLS {
+		errs = append(errs, fmt.Errorf("%s=%s: %s must be %q", envAppEnv, env, envMailTLS, MailTLSStartTLS))
 	}
 	return errors.Join(errs...)
 }

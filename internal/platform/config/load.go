@@ -19,6 +19,7 @@ func Load(getenv func(string) string) (Config, error) {
 		Logger:   loadLogger(r),
 		Database: loadDatabase(r),
 		Auth:     loadAuth(r),
+		Mail:     loadMail(r),
 	}
 
 	if err := errors.Join(r.errs...); err != nil {
@@ -77,5 +78,16 @@ func loadDatabase(r *reader) Database {
 func loadAuth(r *reader) Auth {
 	return Auth{
 		SessionTTL: optional(r, envDBMaxConnLife, 30*24*time.Hour, asDuration),
+	}
+}
+
+func loadMail(r *reader) Mail {
+	return Mail{
+		Host:     required(r, envMailHost, asString),
+		Port:     required(r, envMailPort, asInt),
+		Username: optional(r, envMailUsername, "", asString),
+		Password: optional(r, envMailPassword, "", asString),
+		From:     required(r, envMailFrom, asString),
+		TLS:      optional(r, envMailTLS, MailTLSStartTLS, oneOf(MailTLSNone, MailTLSStartTLS)),
 	}
 }
