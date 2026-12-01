@@ -15,6 +15,7 @@ type Handler struct {
 	verifyEmail        *usecase.VerifyEmail
 	resendVerification *usecase.ResendVerification
 	forgotPassword     *usecase.ForgotPassword
+	resetPassword      *usecase.ResetPassword
 	ew                 *httpx.ErrorWriter
 }
 
@@ -28,6 +29,7 @@ func NewHandler(
 	verifyEmail *usecase.VerifyEmail,
 	resendVerification *usecase.ResendVerification,
 	forgotPassword *usecase.ForgotPassword,
+	resetPassword *usecase.ResetPassword,
 	ew *httpx.ErrorWriter,
 ) *Handler {
 	return &Handler{
@@ -39,6 +41,7 @@ func NewHandler(
 		verifyEmail:        verifyEmail,
 		resendVerification: resendVerification,
 		forgotPassword:     forgotPassword,
+		resetPassword:      resetPassword,
 		ew:                 ew,
 	}
 }

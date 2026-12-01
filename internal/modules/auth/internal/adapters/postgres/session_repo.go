@@ -88,14 +88,10 @@ func (repository *SessionRepository) DeleteAllByUser(
 	ctx context.Context,
 	userId uuid.UUID,
 ) error {
-	rowsAffected, err := repository.q.DeleteUserSessions(ctx, userId)
+	_, err := repository.q.DeleteUserSessions(ctx, userId)
 
 	if err != nil {
 		return apperr.Internal("delete user sessions", err)
-	}
-
-	if rowsAffected == 0 {
-		return domain.ErrSessionInvalid
 	}
 
 	return nil

@@ -5,7 +5,7 @@ import "github.com/sohan-14/auth-system-go/internal/apperr"
 // ParseResetPassword validates the email, code and password
 func ParseResetPassword(email, code, password string) (string, string, error) {
 	parsedEmail, emailErr := parseEmail(email)
-	passwordErr := checkPassword(password, "new_password")
+	passwordErr := checkPassword(password, "password")
 	parseCode, codeErr := parseCode(code)
 
 	var fields []apperr.FieldError

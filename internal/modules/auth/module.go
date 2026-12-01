@@ -105,6 +105,13 @@ func New(
 		verificationSender,
 		log,
 	)
+	resetPasswordUsecase := usecase.NewResetPassword(
+		userRepository,
+		resetPasswordCodeRepository,
+		sessionRepository,
+		codeGenerator,
+		hasher,
+	)
 
 	authenticateUsecase := usecase.NewAuthenticate(sessionRepository, tokenGenerator)
 	cleanupSessionsUsecase := usecase.NewCleanupSessions(sessionRepository)
@@ -119,6 +126,7 @@ func New(
 			verifyEmailUsecase,
 			resendUsecase,
 			forgotPasswordUsecase,
+			resetPasswordUsecase,
 			errorWriter,
 		),
 		authenticate:    authenticateUsecase,

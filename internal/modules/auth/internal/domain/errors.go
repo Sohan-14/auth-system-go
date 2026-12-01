@@ -23,4 +23,7 @@ var (
 	ErrResendTooSoon = apperr.RateLimited("resend_too_soon", "Please wait a moment before requesting another code.")
 	// ErrForgotPassword when failed to save the code
 	ErrForgotPassword = apperr.RateLimited("reset_password_code_send_failed", "Please wait a moment before requesting another reset password code.")
+	// ErrSamePreviousPassword when change to the same password
+	ErrSamePreviousPassword = apperr.Validation("Invalid reset password change data.",
+		apperr.FieldError{Field: "password", Code: "incorrect", Message: "Can't save the previous password as new password. Please try a new password"})
 )

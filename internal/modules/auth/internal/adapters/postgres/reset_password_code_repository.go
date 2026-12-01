@@ -2,9 +2,11 @@ package postgres
 
 import (
 	"context"
+	"errors"
 	"time"
 
 	"github.com/google/uuid"
+	"github.com/jackc/pgx/v5"
 
 	"github.com/sohan-14/auth-system-go/internal/apperr"
 	"github.com/sohan-14/auth-system-go/internal/modules/auth/internal/adapters/postgres/db"
@@ -48,4 +50,26 @@ func (repository *ResetPasswordCodeRepository) Save(
 		return domain.ErrForgotPassword
 	}
 	return nil
+}
+
+// TakeAttempt counts one attempt and returns the stored hash.
+func (repository *ResetPasswordCodeRepository) TakeAttempt(
+	ctx context.Context,
+	userID uuid.UUID,
+	maxAttempts int,
+) (string, error) {
+	//nolint:gosec // G115: maxAttempts is validated within positive int32 bounds
+	codeHash, err := repository.q.TakeResetPasswordAttempt(ctx, db.TakeResetPasswordAttemptParams{
+		UserID:      userID,
+		MaxAttempts: int32(maxAttempts),
+	})
+
+	switch {
+	case err == nil:
+		return codeHash, nil
+	case errors.Is(err, pgx.ErrNoRows):
+		return "", domain.ErrInvalidCode
+	default:
+		return "", apperr.Internal("take reset password attempt", err)
+	}
 }
