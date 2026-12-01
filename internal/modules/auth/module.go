@@ -44,6 +44,7 @@ func New(
 	userRepository := postgres.NewUserRepository(database)
 	sessionRepository := postgres.NewSessionRepository(database)
 	verificationCodeRepository := postgres.NewVerificationCodeRepository(database)
+	resetPasswordCodeRepository := postgres.NewResetPasswordCodeRepository(database)
 
 	hasher := password.NewArgon2idHasher()
 	tokenGenerator := token.NewGenerator()
@@ -97,6 +98,13 @@ func New(
 		verificationSender,
 		log,
 	)
+	forgotPasswordUsecase := usecase.NewForgotPassword(
+		userRepository,
+		resetPasswordCodeRepository,
+		codeGenerator,
+		verificationSender,
+		log,
+	)
 
 	authenticateUsecase := usecase.NewAuthenticate(sessionRepository, tokenGenerator)
 	cleanupSessionsUsecase := usecase.NewCleanupSessions(sessionRepository)
@@ -110,6 +118,7 @@ func New(
 			changePasswordUsecase,
 			verifyEmailUsecase,
 			resendUsecase,
+			forgotPasswordUsecase,
 			errorWriter,
 		),
 		authenticate:    authenticateUsecase,

@@ -19,6 +19,14 @@ type EmailVerificationCode struct {
 	CreatedAt time.Time
 }
 
+type ResetPasswordCode struct {
+	UserID    uuid.UUID
+	CodeHash  string
+	Attempts  int32
+	ExpiresAt time.Time
+	CreatedAt time.Time
+}
+
 type Session struct {
 	ID        uuid.UUID
 	UserID    uuid.UUID

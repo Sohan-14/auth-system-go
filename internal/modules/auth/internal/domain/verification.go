@@ -13,8 +13,6 @@ const (
 	VerificationMaxAttempts = 5
 	// VerificationResendCooldown is the minimum time between issuing codes.
 	VerificationResendCooldown = 60 * time.Second
-
-	verificationCodeLen = 6
 )
 
 // ParseVerification trims and validates a 6-digit code from a client.

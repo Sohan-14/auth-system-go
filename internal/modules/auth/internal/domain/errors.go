@@ -21,4 +21,6 @@ var (
 	ErrInvalidCode = apperr.Invalid("invalid_code", "Verification code is invalid or has expired.")
 	// ErrResendTooSoon is returned when a new code is requested too soon after the last.
 	ErrResendTooSoon = apperr.RateLimited("resend_too_soon", "Please wait a moment before requesting another code.")
+	// ErrForgotPassword when failed to save the code
+	ErrForgotPassword = apperr.RateLimited("reset_password_code_send_failed", "Please wait a moment before requesting another reset password code.")
 )

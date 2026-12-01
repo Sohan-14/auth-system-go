@@ -54,6 +54,11 @@ type VerificationCodeRepository interface {
 	Ensure(ctx context.Context, userID uuid.UUID, codeHash string, expiresAt time.Time, maxAttempts int) (created bool, err error)
 }
 
+// ResetPasswordCodeRepository store reset password code
+type ResetPasswordCodeRepository interface {
+	Save(ctx context.Context, userID uuid.UUID, codeHash string, expiresAt time.Time, cooldown time.Duration) error
+}
+
 // CodeGenerator creates short numeric verification codes.
 type CodeGenerator interface {
 	// New returns a random code for the user and the hash to store.

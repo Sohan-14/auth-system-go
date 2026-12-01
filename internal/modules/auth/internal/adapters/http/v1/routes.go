@@ -7,6 +7,7 @@ func (h *Handler) Routes(public, authenticated, verified *router.Router) {
 	// public routes
 	public.HandleFunc("POST /register", h.Register)
 	public.HandleFunc("POST /login", h.Login)
+	public.HandleFunc("POST /forgot-password", h.ForgotPassword)
 
 	// authenticated routes
 	authenticated.HandleFunc("GET /me", h.Me)
