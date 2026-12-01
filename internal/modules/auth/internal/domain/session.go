@@ -15,6 +15,12 @@ type Session struct {
 	ExpiresAt time.Time
 }
 
+// ActiveSession is a active session.
+type ActiveSession struct {
+	Session
+	EmailVerified bool
+}
+
 // SessionParams is an session that has not been stored yet
 type SessionParams struct {
 	TokenHash string

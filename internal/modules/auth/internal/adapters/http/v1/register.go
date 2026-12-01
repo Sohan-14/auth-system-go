@@ -20,7 +20,7 @@ func (h *Handler) Register(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	user, err := h.register.Create(r.Context(), usecase.RegisterInput{
+	user, session, err := h.register.Create(r.Context(), usecase.RegisterInput{
 		Email:    req.Email,
 		Password: req.Password,
 	})
@@ -32,10 +32,18 @@ func (h *Handler) Register(w http.ResponseWriter, r *http.Request) {
 
 	if err := httpx.WriteJSON(w, http.StatusCreated, registerResponse{
 		userResponse: userResponse{
-			ID:        user.ID.String(),
-			Email:     user.Email,
-			CreatedAt: user.CreatedAt,
-			UpdatedAt: user.UpdatedAt,
+			ID:            user.ID.String(),
+			Email:         user.Email,
+			EmailVerified: user.EmailVerified,
+			CreatedAt:     user.CreatedAt,
+			UpdatedAt:     user.UpdatedAt,
+		},
+		sessionResponse: sessionResponse{
+			ID:        session.ID.String(),
+			Token:     session.Token,
+			UserID:    session.UserID.String(),
+			CreatedAt: session.CreatedAt,
+			ExpiresAt: session.ExpiresAt,
 		},
 	}); err != nil {
 		h.ew.Write(w, r, err)

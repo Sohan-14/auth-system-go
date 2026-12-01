@@ -6,10 +6,16 @@ RETURNING id,
   created_at,
   expires_at;
 -- name: GetSessionByTokenHash :one
-SELECT *
-FROM sessions
-WHERE token_hash = $1
-  AND expires_at > now();
+SELECT s.id,
+  s.token_hash,
+  s.user_id,
+  s.created_at,
+  s.expires_at,
+  (u.email_verified_at IS NOT NULL)::BOOLEAN AS email_verified
+FROM sessions s
+  JOIN users u ON u.id = s.user_id
+WHERE s.token_hash = $1
+  AND s.expires_at > now();
 -- name: DeleteSession :execrows
 DELETE FROM sessions
 WHERE token_hash = $1;

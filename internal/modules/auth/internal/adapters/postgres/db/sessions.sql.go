@@ -110,21 +110,37 @@ func (q *Queries) DeleteUserSessionsExceptCurrent(ctx context.Context, arg Delet
 }
 
 const getSessionByTokenHash = `-- name: GetSessionByTokenHash :one
-SELECT id, user_id, token_hash, expires_at, created_at
-FROM sessions
-WHERE token_hash = $1
-  AND expires_at > now()
+SELECT s.id,
+  s.token_hash,
+  s.user_id,
+  s.created_at,
+  s.expires_at,
+  (u.email_verified_at IS NOT NULL)::BOOLEAN AS email_verified
+FROM sessions s
+  JOIN users u ON u.id = s.user_id
+WHERE s.token_hash = $1
+  AND s.expires_at > now()
 `
 
-func (q *Queries) GetSessionByTokenHash(ctx context.Context, tokenHash string) (Session, error) {
+type GetSessionByTokenHashRow struct {
+	ID            uuid.UUID
+	TokenHash     string
+	UserID        uuid.UUID
+	CreatedAt     time.Time
+	ExpiresAt     time.Time
+	EmailVerified bool
+}
+
+func (q *Queries) GetSessionByTokenHash(ctx context.Context, tokenHash string) (GetSessionByTokenHashRow, error) {
 	row := q.db.QueryRow(ctx, getSessionByTokenHash, tokenHash)
-	var i Session
+	var i GetSessionByTokenHashRow
 	err := row.Scan(
 		&i.ID,
-		&i.UserID,
 		&i.TokenHash,
-		&i.ExpiresAt,
+		&i.UserID,
 		&i.CreatedAt,
+		&i.ExpiresAt,
+		&i.EmailVerified,
 	)
 	return i, err
 }

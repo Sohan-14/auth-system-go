@@ -31,15 +31,26 @@ func (repository *UserRepository) GetByID(
 	switch {
 	case err == nil:
 		return &domain.User{
-			ID:           user.ID,
-			Email:        user.Email,
-			PasswordHash: user.PasswordHash,
-			CreatedAt:    user.CreatedAt,
-			UpdatedAt:    user.UpdatedAt,
+			ID:            user.ID,
+			Email:         user.Email,
+			PasswordHash:  user.PasswordHash,
+			EmailVerified: user.EmailVerifiedAt.Valid,
+			CreatedAt:     user.CreatedAt,
+			UpdatedAt:     user.UpdatedAt,
 		}, nil
 	case errors.Is(err, pgx.ErrNoRows):
 		return nil, domain.ErrUserNotFound
 	default:
 		return nil, apperr.Internal("get user by id", err)
 	}
+}
+
+// MarkEmailVerified sets the verification time if not already set.
+func (repository *UserRepository) MarkEmailVerified(
+	ctx context.Context, id uuid.UUID,
+) error {
+	if err := repository.q.MarkUserEmailVerified(ctx, id); err != nil {
+		return apperr.Internal("mark email verified", err)
+	}
+	return nil
 }

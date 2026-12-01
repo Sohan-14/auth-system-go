@@ -19,11 +19,12 @@ func (repository *UserRepository) GetByEmail(
 	switch {
 	case err == nil:
 		return &domain.User{
-			ID:           user.ID,
-			Email:        user.Email,
-			PasswordHash: user.PasswordHash,
-			CreatedAt:    user.CreatedAt,
-			UpdatedAt:    user.UpdatedAt,
+			ID:            user.ID,
+			Email:         user.Email,
+			PasswordHash:  user.PasswordHash,
+			EmailVerified: user.EmailVerifiedAt.Valid,
+			CreatedAt:     user.CreatedAt,
+			UpdatedAt:     user.UpdatedAt,
 		}, nil
 	case errors.Is(err, pgx.ErrNoRows):
 		return nil, domain.ErrUserNotFound

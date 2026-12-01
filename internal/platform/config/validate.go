@@ -20,7 +20,7 @@ func (c *Config) validate() error {
 		c.HTTP.validate(),
 		c.Logger.validate(c.App.Environment),
 		c.Database.validate(c.App.Environment),
-		c.Auth.validate(),
+		c.Auth.validate(c.App.Environment),
 		c.Mail.validate(c.App.Environment),
 	)
 }
@@ -132,10 +132,11 @@ func (db *Database) validateURL(env Environment) error {
 	return nil
 }
 
-func (auth *Auth) validate() error {
+func (auth *Auth) validate(env Environment) error {
 	errs := []error{
 		positive(envSessionTTL, auth.SessionTTL),
 	}
+
 	return errors.Join(errs...)
 }
 

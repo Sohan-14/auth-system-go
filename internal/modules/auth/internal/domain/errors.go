@@ -14,4 +14,11 @@ var (
 	// ErrCurrentPasswordIncorrect is returned when the current password check fails.
 	ErrCurrentPasswordIncorrect = apperr.Validation("Invalid password change data.",
 		apperr.FieldError{Field: "current_password", Code: "incorrect", Message: "Current password is incorrect."})
+	// ErrEmailAlreadyVerified is returned when asking to verify a verified email.
+	ErrEmailAlreadyVerified = apperr.Conflict("email_already_verified", "Email is already verified.")
+	// ErrInvalidCode covers an unknown user, a wrong code, an expired code and
+	// too many attempts alike, so a response never reveals which case it was.
+	ErrInvalidCode = apperr.Invalid("invalid_code", "Verification code is invalid or has expired.")
+	// ErrResendTooSoon is returned when a new code is requested too soon after the last.
+	ErrResendTooSoon = apperr.RateLimited("resend_too_soon", "Please wait a moment before requesting another code.")
 )

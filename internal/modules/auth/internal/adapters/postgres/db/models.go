@@ -8,7 +8,16 @@ import (
 	"time"
 
 	"github.com/google/uuid"
+	"github.com/jackc/pgx/v5/pgtype"
 )
+
+type EmailVerificationCode struct {
+	UserID    uuid.UUID
+	CodeHash  string
+	Attempts  int32
+	ExpiresAt time.Time
+	CreatedAt time.Time
+}
 
 type Session struct {
 	ID        uuid.UUID
@@ -19,9 +28,10 @@ type Session struct {
 }
 
 type User struct {
-	ID           uuid.UUID
-	Email        string
-	PasswordHash string
-	CreatedAt    time.Time
-	UpdatedAt    time.Time
+	ID              uuid.UUID
+	Email           string
+	PasswordHash    string
+	CreatedAt       time.Time
+	UpdatedAt       time.Time
+	EmailVerifiedAt pgtype.Timestamptz
 }

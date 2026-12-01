@@ -87,8 +87,6 @@ func Run(ctx context.Context,
 		return err
 	}
 
-	_ = smtpMailer.Send(ctx, mailer.Message{To: "me@example.com", Subject: "test", Text: "hello"})
-
 	// api group
 	apiGroup := r.Group("/api")
 

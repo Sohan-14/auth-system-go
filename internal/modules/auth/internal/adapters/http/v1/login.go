@@ -31,10 +31,11 @@ func (h *Handler) Login(w http.ResponseWriter, r *http.Request) {
 
 	if err := httpx.WriteJSON(w, http.StatusOK, loginResponse{
 		userResponse: userResponse{
-			ID:        user.ID.String(),
-			Email:     user.Email,
-			CreatedAt: user.CreatedAt,
-			UpdatedAt: user.UpdatedAt,
+			ID:            user.ID.String(),
+			Email:         user.Email,
+			EmailVerified: user.EmailVerified,
+			CreatedAt:     user.CreatedAt,
+			UpdatedAt:     user.UpdatedAt,
 		},
 		sessionResponse: sessionResponse{
 			ID:        session.ID.String(),

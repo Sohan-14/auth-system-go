@@ -5,6 +5,7 @@ import (
 	"log/slog"
 	"time"
 
+	"github.com/sohan-14/auth-system-go/internal/modules/auth/internal/adapters/email"
 	v1 "github.com/sohan-14/auth-system-go/internal/modules/auth/internal/adapters/http/v1"
 	"github.com/sohan-14/auth-system-go/internal/modules/auth/internal/adapters/password"
 	"github.com/sohan-14/auth-system-go/internal/modules/auth/internal/adapters/postgres"
@@ -29,7 +30,6 @@ type Module struct {
 	errorWriter     *httpx.ErrorWriter
 	log             *slog.Logger
 	authConfig      *config.Auth
-	mailer          mailer.Mailer
 }
 
 // New wires adapters, use cases and the HTTP handler.
@@ -43,12 +43,37 @@ func New(
 
 	userRepository := postgres.NewUserRepository(database)
 	sessionRepository := postgres.NewSessionRepository(database)
+	verificationCodeRepository := postgres.NewVerificationCodeRepository(database)
 
 	hasher := password.NewArgon2idHasher()
 	tokenGenerator := token.NewGenerator()
+	codeGenerator := token.NewCodeGenerator()
+	verificationSender := email.NewVerificationSender(mailer)
 
-	registerUsecase := usecase.NewRegister(userRepository, hasher)
-	loginUsecase := usecase.NewLogin(userRepository, sessionRepository, hasher, tokenGenerator, authConfig.SessionTTL)
+	registerUsecase := usecase.NewRegister(
+		database,
+		userRepository,
+		verificationCodeRepository,
+		sessionRepository,
+		hasher,
+		codeGenerator,
+		tokenGenerator,
+		verificationSender,
+		authConfig.SessionTTL,
+		log,
+	)
+
+	loginUsecase := usecase.NewLogin(
+		userRepository,
+		sessionRepository,
+		verificationCodeRepository,
+		verificationSender,
+		hasher,
+		tokenGenerator,
+		codeGenerator,
+		authConfig.SessionTTL,
+		log,
+	)
 	meUsecase := usecase.NewMe(userRepository)
 	logoutUsecase := usecase.NewLogout(sessionRepository)
 	changePasswordUsecase := usecase.NewChangePassword(
@@ -57,6 +82,20 @@ func New(
 		sessionRepository,
 		hasher,
 		tokenGenerator,
+	)
+	verifyEmailUsecase := usecase.NewVerifyEmail(
+		database,
+		userRepository,
+		verificationCodeRepository,
+		sessionRepository,
+		codeGenerator,
+	)
+	resendUsecase := usecase.NewResendVerification(
+		userRepository,
+		verificationCodeRepository,
+		codeGenerator,
+		verificationSender,
+		log,
 	)
 
 	authenticateUsecase := usecase.NewAuthenticate(sessionRepository, tokenGenerator)
@@ -69,6 +108,8 @@ func New(
 			meUsecase,
 			logoutUsecase,
 			changePasswordUsecase,
+			verifyEmailUsecase,
+			resendUsecase,
 			errorWriter,
 		),
 		authenticate:    authenticateUsecase,
@@ -76,7 +117,6 @@ func New(
 		errorWriter:     errorWriter,
 		log:             log,
 		authConfig:      authConfig,
-		mailer:          mailer,
 	}
 }
 
@@ -88,8 +128,9 @@ func (m *Module) Verifier() func(ctx context.Context, rawToken string) (context.
 			return ctx, err
 		}
 		return authctx.With(ctx, authctx.Identity{
-			UserID:      session.UserID,
-			SessionHash: session.Token,
+			UserID:        session.UserID,
+			SessionHash:   session.Token,
+			EmailVerified: session.EmailVerified,
 		}), nil
 	}
 }
@@ -97,13 +138,18 @@ func (m *Module) Verifier() func(ctx context.Context, rawToken string) (context.
 // RegisterRoutes registers the v1 routes
 func (m *Module) RegisterRoutes(router *router.Router) {
 	authRouter := router.Group("/v1/auth")
-	publicRouter := authRouter.Group("")
-	protectedRouter := authRouter.Group("", middleware.Authenticate(
-		m.Verifier(),
-		m.errorWriter.Write,
-	))
 
-	m.v1Handler.Routes(publicRouter, protectedRouter)
+	publicRouter := authRouter.Group("")
+	authenticatedRouter := authRouter.Group(
+		"",
+		middleware.Authenticate(m.Verifier(), m.errorWriter.Write),
+	)
+	verifiedRouter := authenticatedRouter.Group(
+		"",
+		middleware.RequireVerified(m.errorWriter.Write),
+	)
+
+	m.v1Handler.Routes(publicRouter, authenticatedRouter, verifiedRouter)
 }
 
 // Run executes the module's background work (expired-session cleanup).

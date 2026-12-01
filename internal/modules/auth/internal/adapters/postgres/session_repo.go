@@ -47,16 +47,17 @@ func (repository *SessionRepository) Create(
 func (repository *SessionRepository) GetByTokenHash(
 	ctx context.Context,
 	tokenHash string,
-) (*domain.Session, error) {
+) (*domain.ActiveSession, error) {
 	session, err := repository.q.GetSessionByTokenHash(ctx, tokenHash)
 	switch {
 	case err == nil:
-		return &domain.Session{
-			ID:        session.ID,
-			Token:     session.TokenHash,
-			UserID:    session.UserID,
-			CreatedAt: session.CreatedAt,
-			ExpiresAt: session.ExpiresAt,
+		return &domain.ActiveSession{
+			ID:            session.ID,
+			Token:         session.TokenHash,
+			UserID:        session.UserID,
+			CreatedAt:     session.CreatedAt,
+			ExpiresAt:     session.ExpiresAt,
+			EmailVerified: session.EmailVerified,
 		}, nil
 	case errors.Is(err, pgx.ErrNoRows):
 		return nil, domain.ErrSessionInvalid

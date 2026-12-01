@@ -21,8 +21,9 @@ func (repository *UserRepository) Create(
 	switch {
 	case err == nil:
 		return &domain.User{
-			ID:    user.ID,
-			Email: user.Email,
+			ID:            user.ID,
+			Email:         user.Email,
+			EmailVerified: user.EmailVerifiedAt.Valid,
 		}, nil
 	case isUniqueViolation(err):
 		return nil, domain.ErrEmailTaken

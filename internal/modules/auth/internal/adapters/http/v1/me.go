@@ -24,10 +24,11 @@ func (h *Handler) Me(w http.ResponseWriter, r *http.Request) {
 
 	if err := httpx.WriteJSON(w, http.StatusOK, meResponse{
 		User: userResponse{
-			ID:        user.ID.String(),
-			Email:     user.Email,
-			CreatedAt: user.CreatedAt,
-			UpdatedAt: user.UpdatedAt,
+			ID:            user.ID.String(),
+			Email:         user.Email,
+			EmailVerified: user.EmailVerified,
+			CreatedAt:     user.CreatedAt,
+			UpdatedAt:     user.UpdatedAt,
 		},
 	}); err != nil {
 		h.ew.Write(w, r, err)

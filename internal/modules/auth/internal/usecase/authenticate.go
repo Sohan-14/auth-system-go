@@ -27,7 +27,7 @@ func NewAuthenticate(
 
 // GetByTokenHash returns the session for rawToken
 // raw token is hashed here
-func (a *Authenticate) GetByTokenHash(ctx context.Context, rawToken string) (*domain.Session, error) {
+func (a *Authenticate) GetByTokenHash(ctx context.Context, rawToken string) (*domain.ActiveSession, error) {
 	if rawToken == "" || len(rawToken) > maxSessionTokenLen {
 		return nil, domain.ErrSessionInvalid
 	}
