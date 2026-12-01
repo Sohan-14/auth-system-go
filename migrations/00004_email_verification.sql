@@ -5,7 +5,7 @@ ADD COLUMN email_verified_at TIMESTAMPTZ;
 -- Create email_verification_codes table
 CREATE TABLE email_verification_codes(
   user_id uuid PRIMARY KEY REFERENCES users (id) ON DELETE CASCADE,
-  code_hash TEXT NOT NULL UNIQUE,
+  code_hash TEXT NOT NULL,
   attempts INTEGER NOT NULL DEFAULT 0,
   expires_at TIMESTAMPTZ NOT NULL,
   created_at TIMESTAMPTZ NOT NULL DEFAULT now()
