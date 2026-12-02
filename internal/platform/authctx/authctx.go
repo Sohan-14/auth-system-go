@@ -9,6 +9,7 @@ import (
 // Identity is the authenticated caller.
 type Identity struct {
 	UserID        uuid.UUID
+	SessionID     uuid.UUID
 	SessionHash   string
 	EmailVerified bool
 }

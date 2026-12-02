@@ -16,6 +16,9 @@ func (h *Handler) Routes(public, authenticated, verified *router.Router) {
 	authenticated.HandleFunc("POST /logout-all", h.LogoutAll)
 	authenticated.HandleFunc("POST /verify-email", h.VerifyEmail)
 	authenticated.HandleFunc("POST /verify-email/resend", h.ResendVerification)
+	authenticated.HandleFunc("GET /sessions", h.ListSessions)
+	authenticated.HandleFunc("DELETE /sessions/{id}", h.RevokeSession)
+	authenticated.HandleFunc("POST /delete-account", h.DeleteAccount)
 
 	// verified routes
 	verified.HandleFunc("POST /change-password", h.ChangePassword)

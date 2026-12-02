@@ -23,6 +23,7 @@ func (h *Handler) Register(w http.ResponseWriter, r *http.Request) {
 	user, session, err := h.register.Create(r.Context(), usecase.RegisterInput{
 		Email:    req.Email,
 		Password: req.Password,
+		Device:   h.device(r),
 	})
 
 	if err != nil {

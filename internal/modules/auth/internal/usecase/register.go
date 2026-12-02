@@ -56,6 +56,7 @@ func NewRegister(
 type RegisterInput struct {
 	Email    string
 	Password string
+	Device   domain.Device
 }
 
 // Create validates, hashes, stores and send verification token
@@ -95,6 +96,7 @@ func (r *Register) Create(
 			TokenHash: tokenHash,
 			UserID:    user.ID,
 			ExpiresAt: time.Now().Add(r.sessionTTL),
+			Device:    in.Device,
 		})
 		if err != nil {
 			return err

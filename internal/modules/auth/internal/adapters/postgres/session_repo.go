@@ -31,6 +31,8 @@ func (repository *SessionRepository) Create(
 		TokenHash: in.TokenHash,
 		UserID:    in.UserID,
 		ExpiresAt: in.ExpiresAt,
+		UserAgent: in.Device.UserAgent,
+		Ip:        in.Device.IP,
 	})
 	if err != nil {
 		return nil, apperr.Internal("create session", err)
@@ -58,12 +60,59 @@ func (repository *SessionRepository) GetByTokenHash(
 			CreatedAt:     session.CreatedAt,
 			ExpiresAt:     session.ExpiresAt,
 			EmailVerified: session.EmailVerified,
+			LastUsedAt:    session.LastUsedAt,
 		}, nil
 	case errors.Is(err, pgx.ErrNoRows):
 		return nil, domain.ErrSessionInvalid
 	default:
 		return nil, apperr.Internal("get session", err)
 	}
+}
+
+// Touch records activity for the session.
+func (repository *SessionRepository) Touch(ctx context.Context, tokenHash string) error {
+	if err := repository.q.TouchSession(ctx, tokenHash); err != nil {
+		return apperr.Internal("touch session", err)
+	}
+	return nil
+}
+
+// ListByUser returns the user's unexpired sessions, most recently used first.
+func (repository *SessionRepository) ListByUser(ctx context.Context, userID uuid.UUID) ([]domain.SessionInfo, error) {
+	sessions, err := repository.q.ListUserSessions(ctx, userID)
+	if err != nil {
+		return nil, apperr.Internal("list sessions", err)
+	}
+
+	out := make([]domain.SessionInfo, len(sessions))
+	for i, session := range sessions {
+		out[i] = domain.SessionInfo{
+			ID: session.ID,
+			Device: domain.Device{
+				UserAgent: session.UserAgent,
+				IP:        session.Ip,
+			},
+			CreatedAt:  session.CreatedAt,
+			LastUsedAt: session.LastUsedAt,
+		}
+	}
+	return out, nil
+}
+
+// DeleteByID removes one session of userID, or returns domain.ErrSessionNotFound.
+func (repository *SessionRepository) DeleteByID(ctx context.Context, userID, sessionID uuid.UUID) error {
+	rowsAffected, err := repository.q.DeleteUserSessionByID(ctx, db.DeleteUserSessionByIDParams{
+		ID:     sessionID,
+		UserID: userID,
+	})
+
+	switch {
+	case err != nil:
+		return apperr.Internal("delete session", err)
+	case rowsAffected == 0:
+		return domain.ErrSessionNotFound
+	}
+	return nil
 }
 
 // Delete removes the session with the given token hash.

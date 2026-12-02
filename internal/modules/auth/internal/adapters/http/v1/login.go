@@ -23,6 +23,7 @@ func (h *Handler) Login(w http.ResponseWriter, r *http.Request) {
 	user, session, err := h.login.GetByEmail(r.Context(), usecase.LoginInput{
 		Email:    req.Email,
 		Password: req.Password,
+		Device:   h.device(r),
 	})
 	if err != nil {
 		h.ew.Write(w, r, err)

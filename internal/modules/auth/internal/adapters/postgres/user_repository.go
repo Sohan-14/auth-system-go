@@ -54,3 +54,15 @@ func (repository *UserRepository) MarkEmailVerified(
 	}
 	return nil
 }
+
+// Delete removes the user, or returns domain.ErrUserNotFound.
+func (r *UserRepository) Delete(ctx context.Context, id uuid.UUID) error {
+	n, err := r.q.DeleteUser(ctx, id)
+	switch {
+	case err != nil:
+		return apperr.Internal("delete user", err)
+	case n == 0:
+		return domain.ErrUserNotFound
+	}
+	return nil
+}

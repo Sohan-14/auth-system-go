@@ -50,6 +50,7 @@ func NewLogin(
 type LoginInput struct {
 	Email    string
 	Password string
+	Device   domain.Device
 }
 
 // GetByEmail validates the input,
@@ -81,6 +82,7 @@ func (l *Login) GetByEmail(
 		TokenHash: tokenHash,
 		UserID:    user.ID,
 		ExpiresAt: time.Now().Add(l.sessionTTL),
+		Device:    in.Device,
 	})
 	if err != nil {
 		return nil, nil, err

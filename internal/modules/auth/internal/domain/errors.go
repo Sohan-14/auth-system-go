@@ -26,4 +26,9 @@ var (
 	// ErrSamePreviousPassword when change to the same password
 	ErrSamePreviousPassword = apperr.Validation("Invalid reset password change data.",
 		apperr.FieldError{Field: "password", Code: "incorrect", Message: "Can't save the previous password as new password. Please try a new password"})
+	// ErrSessionNotFound covers unknown, foreign and malformed session IDs alike.
+	ErrSessionNotFound = apperr.NotFound("session_not_found", "Session not found.")
+	// ErrPasswordIncorrect is returned when the password check for a destructive action fails.
+	ErrPasswordIncorrect = apperr.Validation("Invalid request data.",
+		apperr.FieldError{Field: "password", Code: "incorrect", Message: "Password is incorrect."})
 )

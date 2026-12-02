@@ -112,8 +112,11 @@ func New(
 		codeGenerator,
 		hasher,
 	)
+	listSessionsUsecase := usecase.NewListSessions(sessionRepository)
+	revokeSessionUsecase := usecase.NewRevokeSession(sessionRepository)
+	deleteAccountUsecase := usecase.NewDeleteAccount(userRepository, hasher)
 
-	authenticateUsecase := usecase.NewAuthenticate(sessionRepository, tokenGenerator)
+	authenticateUsecase := usecase.NewAuthenticate(sessionRepository, tokenGenerator, log)
 	cleanupUsecase := usecase.NewCleanup(
 		usecase.CleanupTarget{Name: "sessions", Deleter: sessionRepository},
 		usecase.CleanupTarget{Name: "email_verification_codes", Deleter: verificationCodeRepository},
@@ -131,6 +134,9 @@ func New(
 			resendUsecase,
 			forgotPasswordUsecase,
 			resetPasswordUsecase,
+			listSessionsUsecase,
+			revokeSessionUsecase,
+			deleteAccountUsecase,
 			errorWriter,
 		),
 		authenticate: authenticateUsecase,

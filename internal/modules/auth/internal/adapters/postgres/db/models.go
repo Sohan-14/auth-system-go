@@ -28,11 +28,14 @@ type ResetPasswordCode struct {
 }
 
 type Session struct {
-	ID        uuid.UUID
-	UserID    uuid.UUID
-	TokenHash string
-	ExpiresAt time.Time
-	CreatedAt time.Time
+	ID         uuid.UUID
+	UserID     uuid.UUID
+	TokenHash  string
+	ExpiresAt  time.Time
+	CreatedAt  time.Time
+	UserAgent  string
+	Ip         string
+	LastUsedAt time.Time
 }
 
 type User struct {

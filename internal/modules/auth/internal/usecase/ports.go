@@ -15,6 +15,7 @@ type UserRepository interface {
 	GetByID(ctx context.Context, id uuid.UUID) (*domain.User, error)
 	UpdatePasswordHash(ctx context.Context, id uuid.UUID, passwordHash string) error
 	MarkEmailVerified(ctx context.Context, id uuid.UUID) error
+	Delete(ctx context.Context, id uuid.UUID) error
 }
 
 // PasswordHasher turns a plaintext password into a storable hash. and verify also
@@ -31,6 +32,9 @@ type SessionRepository interface {
 	DeleteAllByUser(ctx context.Context, userID uuid.UUID) error
 	DeleteAllByUserExceptCurrent(ctx context.Context, userID uuid.UUID, tokenHash string) error
 	DeleteExpired(ctx context.Context, limit int) (int64, error)
+	Touch(ctx context.Context, tokenHash string) error
+	ListByUser(ctx context.Context, userID uuid.UUID) ([]domain.SessionInfo, error)
+	DeleteByID(ctx context.Context, userID, sessionID uuid.UUID) error
 }
 
 // TokenGenerator creates session tokens
