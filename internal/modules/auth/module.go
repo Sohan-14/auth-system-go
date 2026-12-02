@@ -24,12 +24,12 @@ const cleanupInterval = time.Hour
 
 // Module is the public auth entry point.
 type Module struct {
-	v1Handler       *v1.Handler
-	authenticate    *usecase.Authenticate
-	cleanupSessions *usecase.CleanupSessions
-	errorWriter     *httpx.ErrorWriter
-	log             *slog.Logger
-	authConfig      *config.Auth
+	v1Handler    *v1.Handler
+	authenticate *usecase.Authenticate
+	cleanup      *usecase.Cleanup
+	errorWriter  *httpx.ErrorWriter
+	log          *slog.Logger
+	authConfig   *config.Auth
 }
 
 // New wires adapters, use cases and the HTTP handler.
@@ -114,7 +114,11 @@ func New(
 	)
 
 	authenticateUsecase := usecase.NewAuthenticate(sessionRepository, tokenGenerator)
-	cleanupSessionsUsecase := usecase.NewCleanupSessions(sessionRepository)
+	cleanupUsecase := usecase.NewCleanup(
+		usecase.CleanupTarget{Name: "sessions", Deleter: sessionRepository},
+		usecase.CleanupTarget{Name: "email_verification_codes", Deleter: verificationCodeRepository},
+		usecase.CleanupTarget{Name: "password_reset_codes", Deleter: resetPasswordCodeRepository},
+	)
 
 	return &Module{
 		v1Handler: v1.NewHandler(
@@ -129,11 +133,11 @@ func New(
 			resetPasswordUsecase,
 			errorWriter,
 		),
-		authenticate:    authenticateUsecase,
-		cleanupSessions: cleanupSessionsUsecase,
-		errorWriter:     errorWriter,
-		log:             log,
-		authConfig:      authConfig,
+		authenticate: authenticateUsecase,
+		cleanup:      cleanupUsecase,
+		errorWriter:  errorWriter,
+		log:          log,
+		authConfig:   authConfig,
 	}
 }
 
@@ -175,7 +179,7 @@ func (m *Module) Run(ctx context.Context) error {
 	defer t.Stop()
 
 	for {
-		m.cleanup(ctx)
+		m.runCleanup(ctx)
 		select {
 		case <-ctx.Done():
 			return nil
@@ -184,12 +188,14 @@ func (m *Module) Run(ctx context.Context) error {
 	}
 }
 
-func (m *Module) cleanup(ctx context.Context) {
-	n, err := m.cleanupSessions.Clean(ctx)
-	switch {
-	case err != nil && ctx.Err() == nil:
-		m.log.ErrorContext(ctx, "session cleanup failed", "removed", n, "error", err)
-	case n > 0:
-		m.log.InfoContext(ctx, "expired sessions removed", "count", n)
+func (m *Module) runCleanup(ctx context.Context) {
+	removed, err := m.cleanup.Clean(ctx)
+	if err != nil && ctx.Err() == nil {
+		m.log.ErrorContext(ctx, "cleanup failed", "error", err)
+	}
+	for name, n := range removed {
+		if n > 0 {
+			m.log.InfoContext(ctx, "expired rows removed", "kind", name, "count", n)
+		}
 	}
 }

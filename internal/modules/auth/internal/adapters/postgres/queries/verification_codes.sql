@@ -42,3 +42,11 @@ RETURNING code_hash;
 -- name: DeleteEmailVerificationCode :exec
 DELETE FROM email_verification_codes
 WHERE user_id = $1;
+-- name: DeleteExpiredEmailVerificationCodes :execrows
+DELETE FROM email_verification_codes
+WHERE user_id IN (
+    SELECT user_id
+    FROM email_verification_codes
+    WHERE expires_at < now()
+    LIMIT sqlc.arg(batch_size)::int
+  );

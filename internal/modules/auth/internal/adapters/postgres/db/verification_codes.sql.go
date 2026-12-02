@@ -22,6 +22,24 @@ func (q *Queries) DeleteEmailVerificationCode(ctx context.Context, userID uuid.U
 	return err
 }
 
+const deleteExpiredEmailVerificationCodes = `-- name: DeleteExpiredEmailVerificationCodes :execrows
+DELETE FROM email_verification_codes
+WHERE user_id IN (
+    SELECT user_id
+    FROM email_verification_codes
+    WHERE expires_at < now()
+    LIMIT $1::int
+  )
+`
+
+func (q *Queries) DeleteExpiredEmailVerificationCodes(ctx context.Context, batchSize int32) (int64, error) {
+	result, err := q.db.Exec(ctx, deleteExpiredEmailVerificationCodes, batchSize)
+	if err != nil {
+		return 0, err
+	}
+	return result.RowsAffected(), nil
+}
+
 const ensureEmailVerificationCode = `-- name: EnsureEmailVerificationCode :execrows
 INSERT INTO email_verification_codes (user_id, code_hash, expires_at)
 VALUES (

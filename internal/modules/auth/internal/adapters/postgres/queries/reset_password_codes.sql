@@ -25,3 +25,11 @@ RETURNING code_hash;
 -- name: DeleteResetPasswordCode :exec
 DELETE FROM reset_password_codes
 WHERE user_id = $1;
+-- name: DeleteExpiredResetPasswordCodes :execrows
+DELETE FROM reset_password_codes
+WHERE user_id IN (
+    SELECT user_id
+    FROM reset_password_codes
+    WHERE expires_at < now()
+    LIMIT sqlc.arg(batch_size)::int
+  );

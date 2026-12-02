@@ -12,6 +12,24 @@ import (
 	"github.com/google/uuid"
 )
 
+const deleteExpiredResetPasswordCodes = `-- name: DeleteExpiredResetPasswordCodes :execrows
+DELETE FROM reset_password_codes
+WHERE user_id IN (
+    SELECT user_id
+    FROM reset_password_codes
+    WHERE expires_at < now()
+    LIMIT $1::int
+  )
+`
+
+func (q *Queries) DeleteExpiredResetPasswordCodes(ctx context.Context, batchSize int32) (int64, error) {
+	result, err := q.db.Exec(ctx, deleteExpiredResetPasswordCodes, batchSize)
+	if err != nil {
+		return 0, err
+	}
+	return result.RowsAffected(), nil
+}
+
 const deleteResetPasswordCode = `-- name: DeleteResetPasswordCode :exec
 DELETE FROM reset_password_codes
 WHERE user_id = $1

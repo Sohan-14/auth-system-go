@@ -73,3 +73,12 @@ func (repository *ResetPasswordCodeRepository) TakeAttempt(
 		return "", apperr.Internal("take reset password attempt", err)
 	}
 }
+
+// DeleteExpired removes up to limit expired codes and returns how many.
+func (r *ResetPasswordCodeRepository) DeleteExpired(ctx context.Context, limit int) (int64, error) {
+	n, err := r.q.DeleteExpiredResetPasswordCodes(ctx, int32(limit))
+	if err != nil {
+		return 0, apperr.Internal("delete expired verification codes", err)
+	}
+	return n, nil
+}
