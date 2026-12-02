@@ -18,6 +18,7 @@ const (
 	envHTTPDrainDelay      = "HTTP_DRAIN_DELAY"
 	envHTTPMaxBodyBytes    = "HTTP_MAX_BODY_BYTES"
 	envHTTPMaxHeaderBytes  = "HTTP_MAX_HEADER_BYTES"
+	envHTTPCORSOrigins     = "HTTP_CORS_ALLOWED_ORIGINS"
 
 	// logger
 	envLogLevel     = "LOG_LEVEL"

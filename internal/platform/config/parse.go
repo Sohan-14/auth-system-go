@@ -57,3 +57,14 @@ func oneOf[T ~string](allowed ...T) func(string) (T, error) {
 		return v, nil
 	}
 }
+
+// asStringList parses a comma-separated list and drops blank items.
+func asStringList(s string) ([]string, error) {
+	var out []string
+	for _, p := range strings.Split(s, ",") {
+		if p = strings.TrimSpace(p); p != "" {
+			out = append(out, p)
+		}
+	}
+	return out, nil
+}

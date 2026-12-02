@@ -78,6 +78,7 @@ func Run(ctx context.Context,
 		middleware.RequestID,
 		middleware.AccessLog(log),
 		middleware.Recover(log, errorWriter.Write),
+		middleware.CORS(cfg.HTTP.CORSAllowedOrigins),
 		middleware.MaxBodySize(cfg.HTTP.MaxBodyBytes, errorWriter.Write),
 	)
 

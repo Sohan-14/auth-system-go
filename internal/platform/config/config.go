@@ -35,15 +35,16 @@ type App struct {
 
 // HTTP holds HTTP server settings.
 type HTTP struct {
-	Addr              string
-	ReadTimeout       time.Duration
-	ReadHeaderTimeout time.Duration
-	WriteTimeout      time.Duration
-	IdleTimeout       time.Duration
-	ShutdownTimeout   time.Duration
-	DrainDelay        time.Duration
-	MaxBodyBytes      int64
-	MaxHeaderBytes    int
+	Addr               string
+	ReadTimeout        time.Duration
+	ReadHeaderTimeout  time.Duration
+	WriteTimeout       time.Duration
+	IdleTimeout        time.Duration
+	ShutdownTimeout    time.Duration
+	DrainDelay         time.Duration
+	MaxBodyBytes       int64
+	MaxHeaderBytes     int
+	CORSAllowedOrigins []string
 }
 
 // LogFormat is the log output encoding.

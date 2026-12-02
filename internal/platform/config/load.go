@@ -42,15 +42,16 @@ func loadApp(r *reader) App {
 
 func loadHTTP(r *reader) HTTP {
 	return HTTP{
-		Addr:              required(r, envHTTPAddr, asString),
-		ReadTimeout:       optional(r, envHTTPReadTimeout, 15*time.Second, asDuration),
-		ReadHeaderTimeout: optional(r, envHTTPReadHeaderTimeout, 5*time.Second, asDuration),
-		WriteTimeout:      optional(r, envHTTPWriteTimeout, 30*time.Second, asDuration),
-		IdleTimeout:       optional(r, envHTTPIdleTimeout, 60*time.Second, asDuration),
-		ShutdownTimeout:   optional(r, envHTTPShutdownTimeout, 20*time.Second, asDuration),
-		DrainDelay:        optional(r, envHTTPDrainDelay, 0, asDuration),
-		MaxBodyBytes:      optional(r, envHTTPMaxBodyBytes, 1<<20, asInt64),
-		MaxHeaderBytes:    optional(r, envHTTPMaxHeaderBytes, 64<<10, asInt),
+		Addr:               required(r, envHTTPAddr, asString),
+		ReadTimeout:        optional(r, envHTTPReadTimeout, 15*time.Second, asDuration),
+		ReadHeaderTimeout:  optional(r, envHTTPReadHeaderTimeout, 5*time.Second, asDuration),
+		WriteTimeout:       optional(r, envHTTPWriteTimeout, 30*time.Second, asDuration),
+		IdleTimeout:        optional(r, envHTTPIdleTimeout, 60*time.Second, asDuration),
+		ShutdownTimeout:    optional(r, envHTTPShutdownTimeout, 20*time.Second, asDuration),
+		DrainDelay:         optional(r, envHTTPDrainDelay, 0, asDuration),
+		MaxBodyBytes:       optional(r, envHTTPMaxBodyBytes, 1<<20, asInt64),
+		MaxHeaderBytes:     optional(r, envHTTPMaxHeaderBytes, 64<<10, asInt),
+		CORSAllowedOrigins: optional(r, envHTTPCORSOrigins, []string(nil), asStringList),
 	}
 }
 

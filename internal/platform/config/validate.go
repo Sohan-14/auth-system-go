@@ -17,7 +17,7 @@ const maxPoolConns = 1000
 func (c *Config) validate() error {
 	return errors.Join(
 		c.App.validate(),
-		c.HTTP.validate(),
+		c.HTTP.validate(c.App.Environment),
 		c.Logger.validate(c.App.Environment),
 		c.Database.validate(c.App.Environment),
 		c.Auth.validate(c.App.Environment),
@@ -32,9 +32,10 @@ func (a *App) validate() error {
 	return nil
 }
 
-func (h *HTTP) validate() error {
+func (h *HTTP) validate(env Environment) error {
 	errs := []error{
 		h.validateAddr(),
+		h.validateCORS(env),
 		positive(envHTTPReadTimeout, h.ReadTimeout),
 		positive(envHTTPReadHeaderTimeout, h.ReadHeaderTimeout),
 		positive(envHTTPWriteTimeout, h.WriteTimeout),
@@ -70,6 +71,22 @@ func (h *HTTP) validateAddr() error {
 		return fmt.Errorf("%s: port %q must be a number from 1 to 65535", envHTTPAddr, port)
 	}
 	return nil
+}
+
+func (h *HTTP) validateCORS(env Environment) error {
+	var errs []error
+	for _, o := range h.CORSAllowedOrigins {
+		u, err := url.Parse(o)
+		switch {
+		case err != nil || u.Host == "" || (u.Scheme != "http" && u.Scheme != "https"):
+			errs = append(errs, fmt.Errorf("%s: %q must look like https://app.example.com", envHTTPCORSOrigins, o))
+		case u.Path != "" || u.RawQuery != "" || u.Fragment != "" || u.User != nil:
+			errs = append(errs, fmt.Errorf("%s: %q must be an origin only (no path, no trailing slash)", envHTTPCORSOrigins, o))
+		case env == Production && u.Scheme != "https":
+			errs = append(errs, fmt.Errorf("%s=%s: %s must use https, got %q", envAppEnv, env, envHTTPCORSOrigins, o))
+		}
+	}
+	return errors.Join(errs...)
 }
 
 func (l *Logger) validate(env Environment) error {
